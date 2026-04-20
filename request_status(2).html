@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Request Status</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+
+   
+}
+
+.overlay {
+    background: rgba(255,255,255,0.9);
+    min-height: 100vh;
+}
+
+/* TOP BAR */
+.topbar {
+    background:#2c5364;
+    color:white;
+    padding:15px;
+    display:flex;
+    justify-content:space-between;
+}
+
+.leftTop {
+    display:flex;
+    gap:15px;
+    align-items:center;
+}
+
+.backBtn {
+    cursor:pointer;
+    font-size:20px;
+}
+
+/* CONTENT */
+.container {
+    width: 85%;
+    margin: 40px auto;
+}
+
+/* CARD */
+.request {
+    background: white;
+    padding: 15px;
+    margin: 12px 0;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+/* STATUS TAGS */
+.status {
+    padding: 5px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    color: white;
+}
+
+.pending { background: #ff9800; }
+.approved { background: #4caf50; }
+.rejected { background: #f44336; }
+.recheck { background: #9c27b0; }
+
+.comment {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #333;
+}
+</style>
+</head>
+
+<body>
+
+<div class="overlay">
+
+<!-- TOP BAR -->
+<div class="topbar">
+    <div class="leftTop">
+        <div class="backBtn" onclick="history.back()">⬅</div>
+        <div>Request Status</div>
+    </div>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<!-- CONTENT -->
+<div class="container" id="requestContainer"></div>
+
+</div>
+
+<script>
+
+// SAMPLE REQUEST DATA
+let requests = JSON.parse(localStorage.getItem("interpreterRequests")) || [
+    {
+        title: "RS2 Motor - A1shot",
+        status: "approved",
+        reviewer: "Facility Manager",
+        comment: "All observations are correct. Approved."
+    },
+    {
+        title: "RH200 - B2shot",
+        status: "recheck",
+        reviewer: "Facility Manager",
+        comment: "Recheck crack alignment in image 2."
+    },
+    {
+        title: "RS2 - A2shot",
+        status: "pending",
+        reviewer: "Facility Manager",
+        comment: "Awaiting verification"
+    }
+];
+
+localStorage.setItem("interpreterRequests", JSON.stringify(requests));
+
+// LOAD DATA
+function loadRequests(){
+    let html = "";
+
+    requests.forEach(r => {
+        html += `
+            <div class="request">
+                <h3>${r.title}</h3>
+
+                <span class="status ${r.status}">
+                    ${r.status.toUpperCase()}
+                </span>
+
+                <p><b>Verified By:</b> ${r.reviewer}</p>
+
+                <div class="comment">
+                    💬 ${r.comment}
+                </div>
+            </div>
+        `;
+    });
+
+    document.getElementById("requestContainer").innerHTML = html;
+}
+
+// LOGOUT
+function logout(){
+    if (confirm("Do you want to sign out and go to home?")) {
+        localStorage.clear();
+        window.location.href="index.html";
+    }
+}
+// INIT
+loadRequests();
+
+</script>
+
+</body>
+</html>

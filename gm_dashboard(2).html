@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>GM Dashboard</title>
+
+<style>
+body { margin:0; font-family:Arial; display:flex; }
+
+/* SIDEBAR */
+.sidebar {
+    width:250px;
+    background:#1c2b36;
+    color:white;
+    height:100vh;
+    padding:20px;
+}
+
+.profile { text-align:center; margin-bottom:30px; }
+.profile img { width:80px; border-radius:50%; }
+
+.menu div {
+    padding:12px;
+    margin:10px 0;
+    background:#2c5364;
+    border-radius:8px;
+    cursor:pointer;
+}
+.menu div:hover { background:#00c6ff; }
+
+/* MAIN */
+.main { flex:1; background:#f4f4f4; }
+
+/* TOPBAR */
+.topbar {
+    background:#2c5364;
+    color:white;
+    padding:15px;
+    display:flex;
+    justify-content:space-between;
+}
+
+.leftTop { display:flex; gap:15px; align-items:center; }
+.backBtn { cursor:pointer; font-size:20px; }
+
+/* CONTENT */
+.content { padding:20px; }
+
+.mainButtons button {
+    padding:12px 20px;
+    margin:10px;
+    border-radius:20px;
+    border:none;
+    background:#2c5364;
+    color:white;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <div class="profile">
+        <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png">
+        <h3>GM</h3>
+    </div>
+
+    <div class="menu">
+        <div onclick="window.location.href='gm_profile.html'">👤 Profile</div>
+        <div onclick="window.location.href='gm_requests.html'">📄 Requests</div>
+        <div onclick="window.location.href='gm_notifications.html'">🔔 Notifications</div>
+        
+        <div onclick="window.location.href='reports.html'">📊 Reports</div>
+    </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<div class="topbar">
+    <div class="leftTop">
+        <div class="backBtn" onclick="goHome()">⬅</div>
+        <div>Login Role: GM</div>
+    </div>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<div class="content" id="contentArea">
+
+    <h2>Welcome GM 👋</h2>
+
+    <div class="mainButtons">
+        <button onclick="window.location.href='index.html'">Go to Home</button>
+    </div>
+
+</div>
+
+</div>
+
+<script>
+
+function goHome(){
+    if (confirm("Do you want to sign out and go to home?")) {
+        localStorage.clear();
+        window.location.href="index.html";
+    }
+}
+function logout(){
+    if (confirm("Do you want to sign out and go to home?")) {
+        localStorage.clear();
+        window.location.href="index.html";
+    }
+}
+</script>
+
+</body>
+</html>

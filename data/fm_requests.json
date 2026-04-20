@@ -1,0 +1,26 @@
+[
+    {
+        "request_id": "b6834ce4-c224-492d-9a4c-576cb90439b3",
+        "interpreter_name": "Interpreter User",
+        "image_filename": "IMAGES/8.png",
+        "combined_url": "/outputs/6b5d11bc-2a5d-4ee4-bcda-26e9515a251d_combined.png",
+        "original_url": "/outputs/6b5d11bc-2a5d-4ee4-bcda-26e9515a251d_original.png",
+        "annotated_url": "/outputs/6b5d11bc-2a5d-4ee4-bcda-26e9515a251d_annotated.png",
+        "status": "recheck",
+        "timestamp": "2026-04-20T22:24:11.381250",
+        "notes": "Please verify this ADR detection.",
+        "fm_comment": "reshot again"
+    },
+    {
+        "request_id": "422beb6c-d8ea-4592-8f94-631590ccfa23",
+        "interpreter_name": "Interpreter User",
+        "image_filename": "IMAGES/10.png",
+        "combined_url": "/outputs/9e6b8527-fa0e-4436-9636-58953e8c04eb_combined.png",
+        "original_url": "/outputs/9e6b8527-fa0e-4436-9636-58953e8c04eb_original.png",
+        "annotated_url": "/outputs/9e6b8527-fa0e-4436-9636-58953e8c04eb_annotated.png",
+        "status": "recheck",
+        "timestamp": "2026-04-20T23:06:21.044172",
+        "notes": "Please verify this ADR detection.",
+        "fm_comment": "need reshot"
+    }
+]

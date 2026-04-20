@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Facility Manager Requests</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+}
+
+.overlay {
+    background: rgba(255,255,255,0.92);
+    min-height: 100vh;
+}
+
+/* TOPBAR */
+.topbar {
+    background:#2c5364;
+    color:white;
+    padding:15px;
+    display:flex;
+    justify-content:space-between;
+}
+
+.leftTop {
+    display:flex;
+    gap:15px;
+    align-items:center;
+}
+
+.backBtn { cursor:pointer; font-size:20px; }
+
+/* CONTENT */
+.container {
+    width: 85%;
+    margin: 40px auto;
+}
+
+/* CARD */
+.request {
+    background:white;
+    padding:15px;
+    margin:12px 0;
+    border-radius:8px;
+    box-shadow:0 2px 5px rgba(0,0,0,0.2);
+}
+
+.status {
+    padding:5px 10px;
+    border-radius:12px;
+    color:white;
+    font-size:12px;
+}
+
+.pending { background:#ff9800; }
+.approved { background:#4caf50; }
+.rejected { background:#f44336; }
+.recheck { background:#9c27b0; }
+
+textarea {
+    width:100%;
+    margin-top:10px;
+    padding:8px;
+    border-radius:5px;
+}
+
+/* BUTTONS */
+.actions button {
+    margin:8px 5px 0 0;
+    padding:6px 12px;
+    border:none;
+    border-radius:5px;
+    color:white;
+    cursor:pointer;
+}
+
+.approve { background:#4caf50; }
+.reject { background:#f44336; }
+.recheckBtn { background:#9c27b0; }
+</style>
+</head>
+
+<body>
+
+<div class="overlay">
+
+<!-- TOPBAR -->
+<div class="topbar">
+    <div class="leftTop">
+        <div class="backBtn" onclick="history.back()">⬅</div>
+        <div>Verification Requests</div>
+    </div>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<!-- CONTENT -->
+<div class="container" id="requestContainer"></div>
+
+</div>
+
+<script>
+
+let requests = [];
+let apiBaseUrl = "http://127.0.0.1:5000";
+
+// LOAD UI
+async function loadRequests(){
+    try {
+        let response = await fetch(apiBaseUrl + "/api/fm/requests");
+        requests = await response.json();
+    } catch (err) {
+        console.error("Error loading requests:", err);
+        document.getElementById("requestContainer").innerHTML = "<p>Error loading requests. Ensure backend is running.</p>";
+        return;
+    }
+
+    let html = "";
+    requests.reverse(); // Show newest first
+    requests.forEach((r, index) => {
+        let displayTitle = r.image_filename || r.title || "Unknown File";
+        let displayDesc = r.notes || r.desc || "Submitted for verification";
+        
+        let combinedImgHtml = r.combined_url 
+            ? `<img src="${apiBaseUrl}${r.combined_url}" style="width:100%;max-height:300px;object-fit:contain;margin-top:10px;">` 
+            : '';
+
+        html += `
+            <div class="request">
+                <h3>${displayTitle} <span style="font-size:0.8em; color:#666;">(from ${r.interpreter_name || 'Unknown'})</span></h3>
+                <p>${displayDesc}</p>
+                
+                ${combinedImgHtml}
+                <br>
+                <span class="status ${r.status}">
+                    ${r.status.toUpperCase()}
+                </span>
+
+                ${r.status === "pending" ? `
+                    <textarea id="comment${index}" placeholder="Add comment (optional)"></textarea>
+
+                    <div class="actions">
+                        <button class="approve" onclick="updateStatus(${index}, 'approved', '${r.request_id}')">Approve</button>
+                        <button class="reject" onclick="updateStatus(${index}, 'rejected', '${r.request_id}')">Reject</button>
+                        <button class="recheckBtn" onclick="updateStatus(${index}, 'recheck', '${r.request_id}')">Recheck</button>
+                    </div>
+                ` : `<p><b>Action Taken:</b> ${r.fm_comment || 'No comment provided'}</p>`}
+            </div>
+        `;
+    });
+
+    document.getElementById("requestContainer").innerHTML = html;
+}
+
+// UPDATE STATUS
+async function updateStatus(i, status, req_id){
+    let commentBox = document.getElementById("comment"+i);
+    let comment = commentBox ? commentBox.value.trim() : "";
+
+    if ((status === "rejected" || status === "recheck") && !comment) {
+        if (status === "rejected") {
+            alert("Comment is required for rejection");
+        } else {
+            alert("Please add a comment for recheck");
+        }
+        return;
+    }
+
+    try {
+        let response = await fetch(apiBaseUrl + "/api/fm/action", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                request_id: req_id,
+                action: status,
+                comment: comment
+            })
+        });
+        
+        let data = await response.json();
+        if(data.success) {
+            alert("Status updated!");
+            loadRequests();
+        } else {
+            alert(data.error || "Failed to update status.");
+        }
+    } catch (err) {
+        console.error(err);
+        alert("Error updating status.");
+    }
+}
+
+// LOGOUT
+function logout(){
+    if (confirm("Do you want to sign out and go to home?")) {
+        localStorage.clear();
+        window.location.href="index.html";
+    }
+}
+// INIT
+loadRequests();
+
+</script>
+
+</body>
+</html>

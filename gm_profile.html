@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>GM Profile</title>
+<style>
+body { margin:0; font-family:Arial;
+}
+
+.overlay { background:rgba(255,255,255,0.9); min-height:100vh; }
+
+.topbar {
+    background:#2c5364; color:white;
+    padding:15px; display:flex; justify-content:space-between;
+}
+
+.profileBox {
+    width:350px; margin:50px auto;
+    background:white; padding:20px;
+    border-radius:10px; text-align:center;
+}
+.profileBox img { width:100px; border-radius:50%; }
+.profileBox p { text-align:left; }
+</style>
+</head>
+
+<body>
+<div class="overlay">
+
+<div class="topbar">
+    <div onclick="history.back()">⬅ GM Profile</div>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<div class="profileBox">
+    <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png">
+    <p><b>ID:</b> GM001</p>
+    <p><b>Name:</b> General Manager</p>
+    <p><b>Section:</b> Administration</p>
+    <p><b>Email:</b> gm@adr.com</p>
+    <p><b>Username:</b> gm</p>
+</div>
+
+</div>
+
+<script>
+function logout(){
+    if (confirm("Do you want to sign out and go to home?")) {
+        localStorage.clear();
+        window.location.href="index.html";
+    }
+}
+</script>
+
+</body>
+</html>

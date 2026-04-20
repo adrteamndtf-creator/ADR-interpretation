@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Login</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #2c5364;
+    color: white;
+    text-align: center;
+    padding-top: 100px;
+}
+
+/* INPUT */
+input {
+    padding: 10px;
+    margin: 10px;
+    width: 220px;
+    border-radius: 5px;
+    border: none;
+}
+
+/* BUTTON */
+button {
+    padding: 10px 20px;
+    margin: 10px;
+    border-radius: 20px;
+    border: none;
+    cursor: pointer;
+    background: #00c6ff;
+    color: white;
+}
+
+/* ERROR POPUP */
+.popup {
+    display: none;
+    position: fixed;
+    top: 30%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0,0,0,0.85);
+    padding: 20px 40px;
+    border-radius: 10px;
+    box-shadow: 0 0 15px black;
+    color: red;
+    font-size: 18px;
+}
+
+.popup button {
+    background: red;
+    margin-top: 15px;
+}
+</style>
+
+</head>
+
+<body>
+
+<h1>Login Page</h1>
+<p id="roleDisplay"></p>
+
+<input type="text" id="username" placeholder="Username"><br>
+<input type="password" id="password" placeholder="Password"><br>
+
+<button onclick="login()">Login</button>
+<button onclick="location.href='role.html'">Back</button>
+
+<!-- ERROR POPUP -->
+<div id="errorPopup" class="popup">
+    ❌ Wrong Credentials
+    <br>
+    <button onclick="closePopup()">OK</button>
+</div>
+
+<script>
+// Display selected role
+document.getElementById("roleDisplay").innerText =
+"Role: " + localStorage.getItem("selectedRole");
+
+// Dummy credentials (role-based)
+const users = {
+    "Interpreter": { username: "intrptr", password: "1234" },
+    "Facility Manager": { username: "fm", password: "1234" },
+    "DGM": { username: "dgm", password: "1234" },
+    "GM": { username: "gm", password: "1234" },
+    "Admin": { username: "admin", password: "1234" }
+};
+
+function login() {
+    let role = localStorage.getItem("selectedRole");
+    let enteredUser = document.getElementById("username").value.trim();
+    let enteredPass = document.getElementById("password").value.trim();
+
+    console.log("ROLE:", role); // DEBUG
+
+   if (role === "Admin") {
+    window.location.href = "admin_dash.html";
+} 
+else if (role === "Interpreter") {
+    window.location.href = "interpreter_dash.html";
+}
+else if (role === "Facility Manager") {
+    window.location.href = "facility_manager_dashboard.html";
+}
+else if (role === "DGM") {
+    window.location.href = "dgm_dashboard.html";
+}
+else if (role === "GM") {
+    window.location.href = "gm_dashboard.html";
+}
+else {
+    alert("Dashboard not created yet");
+}
+}
+
+function showError() {
+    document.getElementById("errorPopup").style.display = "block";
+}
+
+function closePopup() {
+    document.getElementById("errorPopup").style.display = "none";
+}
+</script>
+
+</body>
+</html>

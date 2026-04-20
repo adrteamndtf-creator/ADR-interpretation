@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Request Status</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+
+   
+}
+
+.overlay {
+    background: rgba(255,255,255,0.9);
+    min-height: 100vh;
+}
+
+/* TOP BAR */
+.topbar {
+    background:#2c5364;
+    color:white;
+    padding:15px;
+    display:flex;
+    justify-content:space-between;
+}
+
+.leftTop {
+    display:flex;
+    gap:15px;
+    align-items:center;
+}
+
+.backBtn {
+    cursor:pointer;
+    font-size:20px;
+}
+
+/* CONTENT */
+.container {
+    width: 85%;
+    margin: 40px auto;
+}
+
+/* CARD */
+.request {
+    background: white;
+    padding: 15px;
+    margin: 12px 0;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+/* STATUS TAGS */
+.status {
+    padding: 5px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    color: white;
+}
+
+.pending { background: #ff9800; }
+.approved { background: #4caf50; }
+.rejected { background: #f44336; }
+.recheck { background: #9c27b0; }
+
+.comment {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #333;
+}
+</style>
+</head>
+
+<body>
+
+<div class="overlay">
+
+<!-- TOP BAR -->
+<div class="topbar">
+    <div class="leftTop">
+        <div class="backBtn" onclick="history.back()">⬅</div>
+        <div>Request Status</div>
+    </div>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<!-- CONTENT -->
+<div class="container" id="requestContainer"></div>
+
+</div>
+
+<script>
+
+let apiBaseUrl = "http://127.0.0.1:5000";
+let requests = [];
+
+async function loadRequests(){
+    try {
+        let response = await fetch(apiBaseUrl + "/api/interpreter/requests");
+        requests = await response.json();
+    } catch (err) {
+        console.error("Error loading requests:", err);
+        document.getElementById("requestContainer").innerHTML = "<p>Error loading requests. Ensure backend is running.</p>";
+        return;
+    }
+
+    let html = "";
+    requests.reverse();
+
+    requests.forEach(r => {
+        let displayTitle = r.image_filename || "Unknown File";
+        let fmComment = r.fm_comment || "No comment provided";
+        
+        let commentStyle = "";
+        let reuploadLabel = "";
+        
+        if (r.status === "recheck") {
+            commentStyle = "color: #ff9800; font-weight: bold;";
+            reuploadLabel = `<p style="color: #ff9800; font-weight: bold; margin-top: 10px;">Re-upload Required</p>`;
+        } else if (r.status === "rejected") {
+            commentStyle = "color: #f44336; font-weight: bold;";
+        } else if (r.status === "approved") {
+            commentStyle = "color: #4caf50; font-weight: bold;";
+        }
+
+        let commentHtml = "";
+        if (r.status === 'recheck' || r.status === 'rejected' || r.status === 'approved') {
+            commentHtml = `
+            <div class="comment" style="${commentStyle}">
+                💬 FM Comment: ${fmComment}
+            </div>`;
+        } else if (r.notes) {
+            commentHtml = `
+            <div class="comment">
+                💬 Interpreter Note: ${r.notes}
+            </div>`;
+        }
+
+        html += `
+            <div class="request">
+                <h3>${displayTitle}</h3>
+
+                <span class="status ${r.status}">
+                    ${r.status.toUpperCase()}
+                </span>
+                
+                ${reuploadLabel}
+
+                <p style="margin-bottom: 5px;"><b>Verified By:</b> Facility Manager</p>
+
+                ${commentHtml}
+            </div>
+        `;
+    });
+
+    document.getElementById("requestContainer").innerHTML = html;
+}
+
+function logout(){
+    if (confirm("Do you want to sign out and go to home?")) {
+        localStorage.clear();
+        window.location.href="index.html";
+    }
+}
+
+// INIT
+loadRequests();
+
+</script>
+
+</body>
+</html>

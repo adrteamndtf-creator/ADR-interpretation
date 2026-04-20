@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>ADR Interpretation</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+}
+
+.overlay {
+    background: rgba(255,255,255,0.92);
+    min-height: 100vh;
+}
+
+/* TOP BAR */
+.topbar {
+    background:#2c5364;
+    color:white;
+    padding:15px;
+    display:flex;
+    justify-content:space-between;
+}
+
+.leftTop {
+    display:flex;
+    gap:15px;
+    align-items:center;
+}
+
+.backBtn { cursor:pointer; font-size:20px; }
+
+/* LAYOUT */
+.container {
+    display:flex;
+    padding:20px;
+    gap:20px;
+}
+
+/* LEFT PANEL */
+.leftPanel {
+    width: 12%;
+}
+
+.leftPanel button {
+    width:100%;
+    padding:12px;
+    margin-bottom:15px;
+    border:none;
+    border-radius:8px;
+    background:#2c5364;
+    color:white;
+    cursor:pointer;
+    font-size: 13px; /* make font a bit smaller to fit the narrow panel */
+}
+
+/* RIGHT PANEL */
+.rightPanel {
+    width:88%;
+}
+
+/* SAVE BUTTON */
+.saveBtn {
+    float:right;
+    margin-bottom:10px;
+    padding:8px 15px;
+    background:#4caf50;
+    color:white;
+    border:none;
+    border-radius:5px;
+}
+
+/* IMAGE SECTIONS */
+.previewContainer {
+    display:flex;
+    gap:20px;
+    height: 90vh; /* Maximize height */
+}
+
+.previewBox {
+    flex: 1; /* split width equally */
+    background:#eee;
+    border-radius:10px;
+    text-align:center;
+    padding:10px;
+    display: flex;
+    flex-direction: column;
+}
+
+.previewBox img {
+    flex: 1;
+    max-width:100%;
+    max-height:100%;
+    object-fit:contain;
+}
+
+/* NAV BUTTONS */
+.navButtons {
+    text-align:right;
+    margin-top:30px;
+}
+
+.navButtons button {
+    padding:10px 20px;
+    margin:10px;
+    border:none;
+    border-radius:5px;
+    background:#2c5364;
+    color:white;
+}
+
+/* REQUEST BUTTON */
+.requestBtn {
+    display:block;
+    margin:20px auto;
+    padding:12px 30px;
+    background:#f33e3e;
+    border:none;
+    border-radius:25px;
+    color:white;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="overlay">
+
+<!-- TOP BAR -->
+<div class="topbar">
+    <div class="leftTop">
+        <div class="backBtn" onclick="history.back()">⬅</div>
+        <div>ADR Interpretation</div>
+    </div>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<div class="container">
+
+<!-- LEFT SIDE -->
+<div class="leftPanel">
+
+    <button onclick="document.getElementById('modelInput').click()">Upload Model</button>
+    <input type="file" id="modelInput" style="display:none" onchange="uploadModel(event)">
+    <p id="modelStatus"></p>
+
+    <button onclick="document.getElementById('imageInput').click()">Upload Images / Folder</button>
+    <input type="file" id="imageInput" multiple webkitdirectory style="display:none" onchange="uploadImages(event)">
+    <p id="imageStatus"></p>
+
+    <div class="navButtons" style="text-align:center; margin-top:15px; display:flex; justify-content:space-between; gap:10px;">
+        <button onclick="prevImage()" style="margin:0; width:48%;">Previous</button>
+        <button onclick="nextImage()" style="margin:0; width:48%;">Next</button>
+    </div>
+
+    <button class="saveBtn" onclick="saveImage()" style="float:none; width:100%; margin-top:20px;">Save ADR Image</button>
+
+    <div id="legendContainer" style="margin-top:15px; padding:10px; background:#fff; border-radius:5px; box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+        <!-- Legend will be rendered here -->
+    </div>
+
+    <button class="requestBtn" onclick="requestVerification()" style="width:100%; margin-top:20px;">Request for Verification</button>
+
+</div>
+
+<!-- RIGHT SIDE -->
+<div class="rightPanel">
+
+    <div class="previewContainer">
+
+        <div class="previewBox">
+            <img id="originalPreview">
+            <h3>Original Image</h3>
+        </div>
+
+        <div class="previewBox">
+            <img id="interpretedPreview">
+            <h3>Interpreted Image</h3>
+        </div>
+
+    </div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let images = [];
+let currentIndex = 0;
+let uploadedModelId = null;
+let interpretationResults = [];
+let apiBaseUrl = "http://127.0.0.1:5000"; // Assuming local flask runs here
+
+// MODEL UPLOAD
+async function uploadModel(e){
+    let file = e.target.files[0];
+    if(file){
+        document.getElementById("modelStatus").innerText = "Uploading model: " + file.name + "...";
+        
+        let formData = new FormData();
+        formData.append("file", file);
+        
+        try {
+            let response = await fetch(apiBaseUrl + "/api/upload-model", {
+                method: "POST",
+                body: formData
+            });
+            let data = await response.json();
+            
+            if (data.success) {
+                uploadedModelId = data.model_id;
+                document.getElementById("modelStatus").innerText = "Model uploaded: " + data.model_id;
+            } else {
+                document.getElementById("modelStatus").innerText = "Error uploading model: " + data.error;
+            }
+        } catch (err) {
+            console.error(err);
+            document.getElementById("modelStatus").innerText = "Upload failed.";
+        }
+    }
+}
+
+// IMAGE UPLOAD
+async function uploadImages(e){
+    let files = Array.from(e.target.files);
+    
+    if (!uploadedModelId) {
+        alert("Please upload a model first!");
+        return;
+    }
+    
+    document.getElementById("imageStatus").innerText = "Interpreting " + files.length + " images...";
+    
+    let formData = new FormData();
+    formData.append("model_id", uploadedModelId);
+    files.forEach(file => {
+        formData.append("images", file);
+    });
+    
+    try {
+        let response = await fetch(apiBaseUrl + "/api/interpret", {
+            method: "POST",
+            body: formData
+        });
+        let data = await response.json();
+        
+        if (data.results) {
+            interpretationResults = data.results;
+            currentIndex = 0;
+            document.getElementById("imageStatus").innerText = "Successfully interpreted " + interpretationResults.length + " images.";
+            showImage();
+        } else {
+            document.getElementById("imageStatus").innerText = "Interpretation failed.";
+        }
+    } catch (err) {
+        console.error(err);
+        document.getElementById("imageStatus").innerText = "Interpretation request failed.";
+    }
+}
+
+// SHOW IMAGE
+function showImage(){
+    if(interpretationResults.length === 0) return;
+
+    let result = interpretationResults[currentIndex];
+    
+    if (result.error) {
+        document.getElementById("originalPreview").src = "";
+        document.getElementById("interpretedPreview").src = "";
+        document.getElementById("legendContainer").innerHTML = "";
+        console.error("Error for this image: " + result.error);
+        return;
+    }
+
+    document.getElementById("originalPreview").src = apiBaseUrl + result.original_url;
+    document.getElementById("interpretedPreview").src = apiBaseUrl + result.annotated_url;
+
+    // Render Legend
+    let legendHtml = "<strong>Legend:</strong><br>";
+    if (result.detections && result.detections.length > 0) {
+        let seenClasses = new Set();
+        result.detections.forEach(det => {
+            if (!seenClasses.has(det.class)) {
+                seenClasses.add(det.class);
+                legendHtml += `
+                    <div style="display:flex; align-items:center; margin-top:5px; font-size:13px;">
+                        <div style="width:20px; height:10px; background-color:${det.color}; margin-right:8px; border:1px solid #ccc;"></div>
+                        ${det.class}
+                    </div>
+                `;
+            }
+        });
+    } else {
+        legendHtml += "<span style='font-size:12px; color:#666;'>No detections</span>";
+    }
+    document.getElementById("legendContainer").innerHTML = legendHtml;
+}
+
+// NEXT
+function nextImage(){
+    if(currentIndex < interpretationResults.length - 1){
+        currentIndex++;
+        showImage();
+    }
+}
+
+// PREVIOUS
+function prevImage(){
+    if(currentIndex > 0){
+        currentIndex--;
+        showImage();
+    }
+}
+
+// SAVE IMAGE (Keep existing logic if they want, but backend now saves combined)
+function saveImage(){
+    if(interpretationResults.length === 0) {
+        alert("No image to save");
+        return;
+    }
+    let result = interpretationResults[currentIndex];
+    if (result.combined_url) {
+        let link = document.createElement("a");
+        link.download = "ADR_Result.png";
+        link.href = apiBaseUrl + result.combined_url;
+        link.target = "_blank";
+        link.click();
+    }
+}
+
+// REQUEST VERIFICATION
+async function requestVerification(){
+    if(interpretationResults.length === 0) {
+        alert("No image to request verification for.");
+        return;
+    }
+    
+    let result = interpretationResults[currentIndex];
+    
+    let payload = {
+        interpreter_name: "Interpreter User", // You can pull this from localStorage if available
+        image_filename: result.filename,
+        combined_url: result.combined_url,
+        original_url: result.original_url,
+        annotated_url: result.annotated_url,
+        notes: "Please verify this ADR detection."
+    };
+    
+    try {
+        let response = await fetch(apiBaseUrl + "/api/request-verification", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+        });
+        
+        let data = await response.json();
+        
+        if(data.success) {
+            alert("Request sent for verification! Request ID: " + data.request_id);
+        } else {
+            alert("Failed to send request.");
+        }
+    } catch (err) {
+        console.error(err);
+        alert("Error sending request.");
+    }
+}
+
+// LOGOUT
+function logout(){
+    if (confirm("Do you want to sign out and go to home?")) {
+        localStorage.clear();
+        window.location.href="index.html";
+    }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Dashboard</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    display: flex;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 250px;
+    background: #1c2b36;
+    color: white;
+    height: 100vh;
+    padding: 20px;
+}
+
+.profile {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.profile img {
+    width: 80px;
+    border-radius: 50%;
+}
+
+.menu div {
+    padding: 12px;
+    margin: 10px 0;
+    background: #2c5364;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.menu div:hover {
+    background: #00c6ff;
+}
+
+/* MAIN */
+.main {
+    flex: 1;
+    background: #f4f4f4;
+}
+
+/* TOP BAR */
+.topbar {
+    background: #2c5364;
+    color: white;
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* LEFT SIDE (BACK + ROLE) */
+.leftTop {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.backBtn {
+    font-size: 22px;
+    cursor: pointer;
+    padding: 5px 10px;
+    border-radius: 5px;
+}
+
+.backBtn:hover {
+    background: rgba(255,255,255,0.2);
+}
+
+/* LOGOUT */
+.logout {
+    background: red;
+    border: none;
+    padding: 8px 15px;
+    color: white;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+/* CONTENT */
+.content {
+    padding: 20px;
+}
+
+/* PROFILE BOX */
+.profileBox {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    width: 400px;
+}
+
+.profileBox p {
+    margin: 8px 0;
+    color: black;
+}
+
+/* FORM STYLE */
+.formGroup {
+    display: flex;
+    flex-direction: column;
+    margin: 10px 0;
+    text-align: left;
+}
+
+.formGroup label {
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: #2c5364;
+}
+
+.formGroup input {
+    padding: 8px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+</style>
+
+</head>
+
+<body>
+    <input type="file" id="imageUpload" style="display:none" onchange="previewImage(event)">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <div class="profile">
+        <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png">
+        <h3>Admin</h3>
+    </div>
+
+    <div class="menu">
+        <div onclick="showProfile()">👤 Profile</div>
+        <div onclick="window.location.href='user_details.html'">📋 User Details</div>
+      <div onclick="window.location.href='notifications.html'" style="position:relative;">
+    🔔 Notifications 
+    <span id="notifCount" style="
+        position:absolute;
+        top:5px;
+        right:10px;
+        background:red;
+        color:white;
+        border-radius:50%;
+        padding:2px 6px;
+        font-size:12px;
+    ">0</span>
+</div>
+       <div onclick="window.location.href='recent_activities.html'">🕒 Recent Activities</div>
+       <div onclick="window.location.href='backup.html'">💾 Backup Details</div>
+       
+    </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+        <div class="leftTop">
+            <div class="backBtn" onclick="goBack()">⬅</div>
+            <div id="roleDisplay">Login Role: Admin</div>
+        </div>
+        <button class="logout" onclick="logout()">Logout</button>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content" id="contentArea">
+        <h2>Welcome Admin 👋</h2>
+        <p>Select options from the left menu.</p>
+    </div>
+
+</div>
+
+<script>
+// Show role
+document.getElementById("roleDisplay").innerText =
+"Login Role: " + localStorage.getItem("selectedRole");
+
+// History stack for back button
+let historyStack = [];
+
+// LOAD NORMAL CONTENT
+function loadContent(title) {
+    historyStack.push(document.getElementById("contentArea").innerHTML);
+
+    document.getElementById("contentArea").innerHTML = `
+        <h2>${title}</h2>
+        <p>Content for ${title} will be added.</p>
+    `;
+}
+
+// SHOW PROFILE
+function showProfile() {
+    historyStack.push(document.getElementById("contentArea").innerHTML);
+
+    // Load saved data OR default data
+    let profile = JSON.parse(localStorage.getItem("adminProfile")) || {
+        id: "ADM001",
+        name: "Admin User",
+        section: "Quality Control",
+        designation: "System Administrator",
+        email: "admin@adr.com",
+        phone: "+91 9876543210",
+        username: "admin",
+        password: "1234",
+        image: "https://cdn-icons-png.flaticon.com/512/149/149071.png"
+    };
+
+    document.getElementById("contentArea").innerHTML = `
+        <div class="profileBox">
+            <h2>Admin Profile</h2>
+
+            <img id="profileImg" src="${profile.image}" width="100" 
+style="border-radius:50%; cursor:pointer;" 
+title="Click to change image"
+onclick="document.getElementById('imageUpload').click()"><br><br>
+
+            <div id="viewMode">
+                <p><b>ID:</b> ${profile.id}</p>
+                <p><b>Name:</b> ${profile.name}</p>
+                <p><b>Section:</b> ${profile.section}</p>
+                <p><b>Designation:</b> ${profile.designation}</p>
+                <p><b>Email:</b> ${profile.email}</p>
+                <p><b>Phone:</b> ${profile.phone}</p>
+                <p><b>Username:</b> ${profile.username}</p>
+                <p><b>Password:</b> ${profile.password}</p>
+
+                <button onclick="editProfile()">Edit / Update</button>
+            </div>
+
+            <div id="editMode" style="display:none">
+
+    <div class="formGroup">
+        <label>Name</label>
+        <input id="name" value="${profile.name}">
+    </div>
+
+    <div class="formGroup">
+        <label>Section</label>
+        <input id="section" value="${profile.section}">
+    </div>
+
+    <div class="formGroup">
+        <label>Designation</label>
+        <input id="designation" value="${profile.designation}">
+    </div>
+
+    <div class="formGroup">
+        <label>Email</label>
+        <input id="email" value="${profile.email}">
+    </div>
+
+    <div class="formGroup">
+        <label>Phone</label>
+        <input id="phone" value="${profile.phone}">
+    </div>
+
+    <div class="formGroup">
+        <label>Username</label>
+        <input id="username" value="${profile.username}">
+    </div>
+
+    <div class="formGroup">
+        <label>Password</label>
+        <input id="password" value="${profile.password}" type="password">
+    </div>
+
+    <br>
+
+    <button onclick="saveProfile()">Save</button>
+    <button onclick="cancelEdit()">Cancel</button>
+
+</div>
+        </div>
+    `;
+}
+
+// BACK BUTTON FUNCTION
+function goBack() {
+    if (historyStack.length > 0) {
+        document.getElementById("contentArea").innerHTML = historyStack.pop();
+    }
+}
+
+// LOGOUT
+function logout(){
+    if (confirm("Do you want to sign out and go to home?")) {
+        localStorage.clear();
+        window.location.href="index.html";
+    }
+}
+// SWITCH TO EDIT MODE
+function editProfile() {
+    document.getElementById("viewMode").style.display = "none";
+    document.getElementById("editMode").style.display = "block";
+}
+
+// CANCEL EDIT
+function cancelEdit() {
+    showProfile(); // reload original view
+}
+
+// SAVE PROFILE
+function saveProfile() {
+    let fileInput = document.getElementById("imageUpload");
+
+    let reader = new FileReader();
+
+    let profile = {
+        id: "ADM001",
+        name: document.getElementById("name").value,
+        section: document.getElementById("section").value,
+        designation: document.getElementById("designation").value,
+        email: document.getElementById("email").value,
+        phone: document.getElementById("phone").value,
+        username: document.getElementById("username").value,
+        password: document.getElementById("password").value,
+        image: ""
+    };
+
+    // If new image selected
+    if (fileInput.files[0]) {
+        reader.onload = function(e) {
+            profile.image = e.target.result;
+            localStorage.setItem("adminProfile", JSON.stringify(profile));
+            showProfile();
+        };
+        reader.readAsDataURL(fileInput.files[0]);
+    } else {
+        // Keep old image
+        let old = JSON.parse(localStorage.getItem("adminProfile"));
+        profile.image = old ? old.image : "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+
+        localStorage.setItem("adminProfile", JSON.stringify(profile));
+        showProfile();
+    }
+}
+
+function previewImage(event) {
+    let reader = new FileReader();
+    reader.onload = function(e) {
+        document.getElementById("profileImg").src = e.target.result;
+    };
+    reader.readAsDataURL(event.target.files[0]);
+}
+
+
+function updateNotificationCount(){
+    let notifications = JSON.parse(localStorage.getItem("notifications")) || [];
+
+    let unread = notifications.filter(n => n.status === "unread").length;
+
+    let badge = document.getElementById("notifCount");
+    if(badge){
+        badge.innerText = unread;
+        badge.style.display = unread > 0 ? "inline-block" : "none";
+    }
+}
+
+// RUN ON LOAD
+updateNotificationCount();
+
+function addNotification(title, desc){
+    let notifications = JSON.parse(localStorage.getItem("notifications")) || [];
+
+    notifications.unshift({
+        title: title,
+        desc: desc,
+        time: new Date().toLocaleTimeString(),
+        status: "unread"
+    });
+
+    localStorage.setItem("notifications", JSON.stringify(notifications));
+}
+
+// Example trigger (simulate system event)
+setTimeout(() => {
+    addNotification("New Model Uploaded", "YOLOv8 model added by Manager");
+}, 5000);
+
+function addNotification(title, desc){
+    let notifications = JSON.parse(localStorage.getItem("notifications")) || [];
+
+    notifications.unshift({
+        title: title,
+        desc: desc,
+        time: new Date().toLocaleString(),
+        status: "unread"
+    });
+
+    localStorage.setItem("notifications", JSON.stringify(notifications));
+}
+</script>
+
+</body>
+</html>

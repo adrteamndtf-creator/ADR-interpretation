@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Update User</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #f4f4f4;
+}
+
+/* TOP BAR */
+.topbar {
+    background: #2c5364;
+    color: white;
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.leftTop {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+}
+
+.backBtn {
+    cursor: pointer;
+    font-size: 20px;
+}
+
+/* SEARCH */
+.searchBox {
+    text-align: center;
+    margin: 30px;
+}
+
+select, input, button {
+    padding: 10px;
+    margin: 10px;
+}
+
+/* RESULT */
+.resultBox {
+    background: white;
+    padding: 20px;
+    width: 400px;
+    margin: auto;
+    border-radius: 10px;
+}
+
+/* IMAGE */
+img {
+    width: 100px;
+    border-radius: 50%;
+    cursor: pointer;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="topbar">
+    <div class="leftTop">
+        <div class="backBtn" onclick="history.back()">⬅</div>
+        <div>Update / Modify User</div>
+    </div>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<!-- SEARCH -->
+<div class="searchBox">
+    <select id="searchType">
+        <option value="id">Search by ID</option>
+        <option value="name">Search by Name</option>
+        <option value="section">Search by Section</option>
+    </select>
+
+    <input id="searchValue" placeholder="Enter value">
+    <button onclick="searchUser()">Search</button>
+</div>
+
+<!-- RESULT -->
+<div id="result"></div>
+
+<script>
+
+// SEARCH USER
+function searchUser() {
+    let type = document.getElementById("searchType").value;
+    let value = document.getElementById("searchValue").value.toLowerCase();
+
+    let users = JSON.parse(localStorage.getItem("allUsers")) || [];
+
+    let found = users.find(u => u[type].toLowerCase() === value);
+
+    if(found){
+        displayUser(found);
+    } else {
+        document.getElementById("result").innerHTML = "<p style='text-align:center;color:red'>User not found</p>";
+    }
+}
+
+// DISPLAY USER
+function displayUser(user) {
+    document.getElementById("result").innerHTML = `
+        <div class="resultBox">
+
+            <img id="profileImg" src="${user.image}" onclick="document.getElementById('imageUpload').click()">
+            <input type="file" id="imageUpload" style="display:none" onchange="previewImage(event)">
+
+            <div id="viewMode">
+                <p><b>ID:</b> ${user.id}</p>
+                <p><b>Name:</b> ${user.name}</p>
+                <p><b>Section:</b> ${user.section}</p>
+                <p><b>Designation:</b> ${user.designation}</p>
+                <p><b>Email:</b> ${user.email}</p>
+                <p><b>Phone:</b> ${user.phone}</p>
+
+                <button onclick="enableEdit()">Edit / Modify</button>
+            </div>
+
+            <div id="editMode" style="display:none">
+                <input id="id" value="${user.id}">
+                <input id="name" value="${user.name}">
+                <input id="section" value="${user.section}">
+                <input id="designation" value="${user.designation}">
+                <input id="email" value="${user.email}">
+                <input id="phone" value="${user.phone}">
+                <input id="Create a username" value="${user.username}">
+                <input id="Create a password" value="${user.password}">
+
+                <button onclick="saveUser('${user.id}')">Save</button>
+            </div>
+
+        </div>
+    `;
+}
+
+// ENABLE EDIT MODE
+function enableEdit() {
+    document.getElementById("viewMode").style.display = "none";
+    document.getElementById("editMode").style.display = "block";
+}
+
+// IMAGE PREVIEW
+function previewImage(event) {
+    let reader = new FileReader();
+    reader.onload = function(e) {
+        document.getElementById("profileImg").src = e.target.result;
+    };
+    reader.readAsDataURL(event.target.files[0]);
+}
+
+// SAVE UPDATED USER
+function saveUser(oldId) {
+    let users = JSON.parse(localStorage.getItem("allUsers")) || [];
+
+    let index = users.findIndex(u => u.id === oldId);
+
+    let file = document.getElementById("imageUpload").files[0];
+
+    let reader = new FileReader();
+
+    let updatedUser = {
+        id: document.getElementById("id").value,
+        name: document.getElementById("name").value,
+        section: document.getElementById("section").value,
+        designation: document.getElementById("designation").value,
+        email: document.getElementById("email").value,
+        phone: document.getElementById("phone").value,
+        username: document.getElementById("username").value,
+        password: document.getElementById("password").value,
+        image: users[index].image
+    };
+
+    if(file){
+        reader.onload = function(e){
+            updatedUser.image = e.target.result;
+            users[index] = updatedUser;
+            localStorage.setItem("allUsers", JSON.stringify(users));
+            alert("User Updated Successfully!");
+            displayUser(updatedUser);
+        };
+        reader.readAsDataURL(file);
+    } else {
+        users[index] = updatedUser;
+        localStorage.setItem("allUsers", JSON.stringify(users));
+        alert("User Updated Successfully!");
+        displayUser(updatedUser);
+    }
+}
+
+// LOGOUT
+function logout(){
+    if (confirm("Do you want to sign out and go to home?")) {
+        localStorage.clear();
+        window.location.href="index.html";
+    }
+}
+</script>
+
+</body>
+</html>

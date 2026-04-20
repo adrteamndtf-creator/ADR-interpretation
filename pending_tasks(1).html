@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Pending Tasks</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+
+
+}
+
+.overlay {
+    background: rgba(255,255,255,0.9);
+    min-height: 100vh;
+}
+
+/* TOP BAR */
+.topbar {
+    background:#2c5364;
+    color:white;
+    padding:15px;
+    display:flex;
+    justify-content:space-between;
+}
+
+.leftTop {
+    display:flex;
+    gap:15px;
+    align-items:center;
+}
+
+.backBtn {
+    cursor:pointer;
+    font-size:20px;
+}
+
+/* CONTENT */
+.container {
+    width: 85%;
+    margin: 40px auto;
+}
+
+/* TASK CARD */
+.task {
+    background: white;
+    padding: 15px;
+    margin: 12px 0;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+/* STATUS */
+.status {
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    color: white;
+}
+
+.pending { background: #ff9800; }
+.recheck { background: #e91e63; }
+.completed { background: #4caf50; }
+
+/* BUTTON */
+button {
+    margin-top: 10px;
+    padding: 6px 12px;
+    border: none;
+    border-radius: 5px;
+    background: #2c5364;
+    color: white;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="overlay">
+
+<!-- TOP BAR -->
+<div class="topbar">
+    <div class="leftTop">
+        <div class="backBtn" onclick="history.back()">⬅</div>
+        <div>Pending Tasks</div>
+    </div>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<!-- CONTENT -->
+<div class="container" id="taskContainer"></div>
+
+</div>
+
+<script>
+
+// LOAD OR CREATE TASKS
+let tasks = JSON.parse(localStorage.getItem("interpreterTasks")) || [
+    {
+        title: "RS2 Motor Inspection",
+        desc: "Interpret A1shot images",
+        status: "pending"
+    },
+    {
+        title: "RH200 Reverification",
+        desc: "Recheck B2shot images with corrections",
+        status: "recheck"
+    }
+];
+
+localStorage.setItem("interpreterTasks", JSON.stringify(tasks));
+
+// LOAD TASKS
+function loadTasks(){
+    let html = "";
+
+    tasks.forEach((t, index) => {
+        html += `
+            <div class="task">
+                <h3>${t.title}</h3>
+                <p>${t.desc}</p>
+
+                <span class="status ${t.status}">
+                    ${t.status.toUpperCase()}
+                </span>
+
+                <br>
+
+                ${t.status !== "completed" ? 
+                    `<button onclick="completeTask(${index})">Mark Completed</button>` 
+                    : ""
+                }
+            </div>
+        `;
+    });
+
+    document.getElementById("taskContainer").innerHTML = html;
+}
+
+// COMPLETE TASK
+function completeTask(i){
+    tasks[i].status = "completed";
+
+    localStorage.setItem("interpreterTasks", JSON.stringify(tasks));
+
+    loadTasks();
+}
+
+// LOGOUT
+function logout(){
+    if (confirm("Do you want to sign out and go to home?")) {
+        localStorage.clear();
+        window.location.href="index.html";
+    }
+}
+// INIT
+loadTasks();
+
+</script>
+
+</body>
+</html>

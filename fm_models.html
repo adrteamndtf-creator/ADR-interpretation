@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Model Management</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+
+   
+}
+
+.overlay {
+    background: rgba(255,255,255,0.9);
+    min-height: 100vh;
+}
+
+/* TOPBAR */
+.topbar {
+    background:#2c5364;
+    color:white;
+    padding:15px;
+    display:flex;
+    justify-content:space-between;
+}
+
+.leftTop {
+    display:flex;
+    gap:15px;
+    align-items:center;
+}
+
+.backBtn {
+    cursor:pointer;
+    font-size:20px;
+}
+
+/* CONTENT */
+.container {
+    width: 80%;
+    margin: 30px auto;
+}
+
+/* MODEL CARD */
+.model {
+    background:white;
+    padding:15px;
+    margin:10px 0;
+    border-radius:8px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    box-shadow:0 2px 5px rgba(0,0,0,0.2);
+}
+
+/* BUTTONS */
+button {
+    padding:6px 10px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+.deleteBtn {
+    background:#f44336;
+    color:white;
+}
+
+.uploadBox {
+    margin-top:20px;
+    text-align:center;
+}
+
+.uploadBox button {
+    background:#2c5364;
+    color:white;
+    padding:10px 15px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="overlay">
+
+<!-- TOPBAR -->
+<div class="topbar">
+    <div class="leftTop">
+        <div class="backBtn" onclick="history.back()">⬅</div>
+        <div>Model Management</div>
+    </div>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<!-- CONTENT -->
+<div class="container">
+
+    <h3>Available Models</h3>
+    <div id="modelList"></div>
+
+    <!-- UPLOAD -->
+    <div class="uploadBox">
+        <input type="file" id="modelFile" style="display:none" onchange="uploadModel(event)">
+        <button onclick="document.getElementById('modelFile').click()">Upload New Model</button>
+    </div>
+
+</div>
+
+</div>
+
+<script>
+
+let pagePassword = prompt("Enter password to access Model Management:");
+if (pagePassword !== "vssc@2024") {
+    alert("Access Denied");
+    history.back();
+}
+
+let apiBaseUrl = "http://127.0.0.1:5000";
+let models = [];
+
+// DISPLAY MODELS
+async function loadModels(){
+    try {
+        let response = await fetch(apiBaseUrl + "/api/fm/models/list");
+        let data = await response.json();
+        if (data.success) {
+            models = data.models;
+        }
+    } catch (err) {
+        console.error("Error loading models:", err);
+    }
+
+    let html = "";
+    models.forEach((m) => {
+        html += `
+            <div class="model">
+                <span>${m.filename}</span>
+                <button class="deleteBtn" onclick="deleteModel('${m.model_id}')">Delete</button>
+            </div>
+        `;
+    });
+
+    document.getElementById("modelList").innerHTML = html;
+}
+
+// DELETE MODEL
+async function deleteModel(model_id){
+    if(confirm("Delete this model?")){
+        let password = prompt("Enter admin password to delete model:");
+        if (!password) return;
+
+        try {
+            let response = await fetch(apiBaseUrl + "/api/fm/models/delete", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    model_id: model_id,
+                    password: password
+                })
+            });
+            let data = await response.json();
+            
+            if (data.success) {
+                alert("Model deleted successfully.");
+                loadModels();
+            } else {
+                alert(data.error || "Failed to delete model.");
+            }
+        } catch (err) {
+            console.error(err);
+            alert("Error communicating with server.");
+        }
+    }
+}
+
+// UPLOAD MODEL
+async function uploadModel(event){
+    let file = event.target.files[0];
+    if(file){
+        let password = prompt("Enter admin password to upload model:");
+        if (!password) {
+            event.target.value = ""; // clear input
+            return;
+        }
+
+        let formData = new FormData();
+        formData.append("file", file);
+        formData.append("password", password);
+
+        try {
+            let response = await fetch(apiBaseUrl + "/api/fm/models/upload", {
+                method: "POST",
+                body: formData
+            });
+            let data = await response.json();
+
+            if (data.success) {
+                alert("Model Uploaded: " + file.name);
+                loadModels();
+            } else {
+                alert(data.error || "Upload failed.");
+            }
+        } catch (err) {
+            console.error(err);
+            alert("Error communicating with server.");
+        }
+        
+        event.target.value = ""; // clear input
+    }
+}
+
+// LOGOUT
+function logout(){
+    if (confirm("Do you want to sign out and go to home?")) {
+        localStorage.clear();
+        window.location.href="index.html";
+    }
+}
+
+// INITIAL LOAD
+loadModels();
+
+</script>
+
+</body>
+</html>

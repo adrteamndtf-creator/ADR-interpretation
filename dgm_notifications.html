@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>DGM Notifications</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+   
+}
+
+.overlay {
+    background: rgba(255,255,255,0.92);
+    min-height: 100vh;
+}
+
+/* TOPBAR */
+.topbar {
+    background:#2c5364;
+    color:white;
+    padding:15px;
+    display:flex;
+    justify-content:space-between;
+}
+
+.leftTop {
+    display:flex;
+    gap:15px;
+    align-items:center;
+}
+
+.backBtn {
+    cursor:pointer;
+    font-size:20px;
+}
+
+/* CONTENT */
+.container {
+    width: 80%;
+    margin: 40px auto;
+}
+
+/* CARD */
+.notification {
+    background: white;
+    padding: 15px;
+    margin: 12px 0;
+    border-radius: 8px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.notification.unread {
+    border-left: 5px solid #ff9800;
+}
+
+.notification.read {
+    opacity: 0.7;
+}
+
+.notification h4 {
+    margin: 0;
+    color:#2c5364;
+}
+
+.notification p {
+    margin: 5px 0 0;
+    font-size: 14px;
+}
+
+/* BUTTON */
+.markBtn {
+    padding:6px 10px;
+    background:#2c5364;
+    color:white;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="overlay">
+
+<!-- TOPBAR -->
+<div class="topbar">
+    <div class="leftTop">
+        <div class="backBtn" onclick="history.back()">⬅</div>
+        <div>DGM Notifications</div>
+    </div>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<!-- CONTENT -->
+<div class="container" id="notificationContainer"></div>
+
+</div>
+
+<script>
+let notifications = [];
+let apiBaseUrl = "http://127.0.0.1:5000";
+
+// LOAD UI
+async function loadNotifications(){
+    try {
+        let response = await fetch(apiBaseUrl + "/api/dgm/notifications");
+        notifications = await response.json();
+    } catch (err) {
+        console.error("Error loading notifications:", err);
+        document.getElementById("notificationContainer").innerHTML = "<p>Error loading notifications.</p>";
+        return;
+    }
+
+    let html = "";
+    notifications.reverse();
+    notifications.forEach((n, index) => {
+        let timeStr = n.time ? new Date(n.time).toLocaleString() : "Unknown time";
+        html += `
+            <div class="notification ${n.status}">
+                <div>
+                    <h4>${n.title}</h4>
+                    <p>${n.desc}</p>
+                    <p><small>${timeStr}</small></p>
+                </div>
+
+                <button class="markBtn" onclick="markAsRead(${index})">
+                    ${n.status === "unread" ? "Mark Read" : "Read"}
+                </button>
+            </div>
+        `;
+    });
+    
+    if (notifications.length === 0) {
+        html = "<p>No notifications available.</p>";
+    }
+
+    document.getElementById("notificationContainer").innerHTML = html;
+}
+
+// MARK READ
+function markAsRead(i){
+    // Mock logic for marking as read on frontend only since no backend route was requested
+    notifications[i].status = "read";
+    loadNotifications();
+}
+
+// LOGOUT
+function logout(){
+    if (confirm("Do you want to sign out and go to home?")) {
+        localStorage.clear();
+        window.location.href="index.html";
+    }
+}
+// INIT
+loadNotifications();
+
+</script>
+
+</body>
+</html>

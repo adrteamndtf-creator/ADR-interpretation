@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>ADR Interpretation</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+}
+
+.overlay {
+    background: rgba(255,255,255,0.92);
+    min-height: 100vh;
+}
+
+/* TOP BAR */
+.topbar {
+    background:#2c5364;
+    color:white;
+    padding:15px;
+    display:flex;
+    justify-content:space-between;
+}
+
+.leftTop {
+    display:flex;
+    gap:15px;
+    align-items:center;
+}
+
+.backBtn { cursor:pointer; font-size:20px; }
+
+/* LAYOUT */
+.container {
+    display:flex;
+    padding:20px;
+    gap:20px;
+}
+
+/* LEFT PANEL */
+.leftPanel {
+    width: 25%;
+}
+
+.leftPanel button {
+    width:100%;
+    padding:12px;
+    margin-bottom:15px;
+    border:none;
+    border-radius:8px;
+    background:#2c5364;
+    color:white;
+    cursor:pointer;
+}
+
+/* RIGHT PANEL */
+.rightPanel {
+    width:75%;
+}
+
+/* SAVE BUTTON */
+.saveBtn {
+    float:right;
+    margin-bottom:10px;
+    padding:8px 15px;
+    background:#4caf50;
+    color:white;
+    border:none;
+    border-radius:5px;
+}
+
+/* IMAGE SECTIONS */
+.previewContainer {
+    display:flex;
+    gap:20px;
+}
+
+.previewBox {
+    width: 47%;
+    height: 650px;
+    background:#eee;
+    border-radius:10px;
+    text-align:center;
+    padding:10px;
+}
+
+.previewBox img {
+    max-width:100%;
+    max-height:100%;
+    object-fit:contain;
+}
+
+/* NAV BUTTONS */
+.navButtons {
+    text-align:right;
+    margin-top:30px;
+}
+
+.navButtons button {
+    padding:10px 20px;
+    margin:10px;
+    border:none;
+    border-radius:5px;
+    background:#2c5364;
+    color:white;
+}
+
+/* REQUEST BUTTON */
+.requestBtn {
+    display:block;
+    margin:20px auto;
+    padding:12px 30px;
+    background:#f33e3e;
+    border:none;
+    border-radius:25px;
+    color:white;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="overlay">
+
+<!-- TOP BAR -->
+<div class="topbar">
+    <div class="leftTop">
+        <div class="backBtn" onclick="history.back()">⬅</div>
+        <div>ADR Interpretation</div>
+    </div>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<div class="container">
+
+<!-- LEFT SIDE -->
+<div class="leftPanel">
+
+    <button onclick="document.getElementById('modelInput').click()">Upload Model</button>
+    <input type="file" id="modelInput" style="display:none" onchange="uploadModel(event)">
+    <p id="modelStatus"></p>
+
+    <button onclick="document.getElementById('imageInput').click()">Upload Images / Folder</button>
+    <input type="file" id="imageInput" multiple webkitdirectory style="display:none" onchange="uploadImages(event)">
+    <p id="imageStatus"></p>
+
+</div>
+
+<!-- RIGHT SIDE -->
+<div class="rightPanel">
+
+    <button class="saveBtn" onclick="saveImage()">Save ADR Image</button>
+
+    <div class="previewContainer">
+
+        <div class="previewBox">
+            <h3>Original Image</h3>
+            <img id="originalPreview">
+        </div>
+
+        <div class="previewBox">
+            <h3>Interpreted Image</h3>
+            <img id="interpretedPreview">
+        </div>
+
+    </div>
+
+    <div class="navButtons">
+        <button onclick="prevImage()">Previous</button>
+        <button onclick="nextImage()">Next</button>
+    </div>
+
+    <button class="requestBtn" onclick="requestVerification()">Request for Verification</button>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let images = [];
+let currentIndex = 0;
+
+// MODEL UPLOAD
+function uploadModel(e){
+    let file = e.target.files[0];
+    if(file){
+        document.getElementById("modelStatus").innerText = "Model uploaded: " + file.name;
+    }
+}
+
+// IMAGE UPLOAD
+function uploadImages(e){
+    let files = Array.from(e.target.files);
+    images = files;
+    currentIndex = 0;
+
+    document.getElementById("imageStatus").innerText = files.length + " images uploaded";
+
+    showImage();
+}
+
+// SHOW IMAGE
+function showImage(){
+    if(images.length === 0) return;
+
+    let file = images[currentIndex];
+    let url = URL.createObjectURL(file);
+
+    document.getElementById("originalPreview").src = url;
+
+    // Simulated interpreted image (same for now)
+    document.getElementById("interpretedPreview").src = url;
+}
+
+// NEXT
+function nextImage(){
+    if(currentIndex < images.length - 1){
+        currentIndex++;
+        showImage();
+    }
+}
+
+// PREVIOUS
+function prevImage(){
+    if(currentIndex > 0){
+        currentIndex--;
+        showImage();
+    }
+}
+
+// SAVE IMAGE
+function saveImage(){
+
+    let original = document.getElementById("originalPreview");
+    let interpreted = document.getElementById("interpretedPreview");
+
+    if(!original.src) {
+        alert("No image to save");
+        return;
+    }
+
+    // CANVAS SETUP
+    let canvas = document.createElement("canvas");
+    let ctx = canvas.getContext("2d");
+
+    let imgWidth = 550;
+    let imgHeight = 500;
+
+    let gap = 20; // space between images
+
+    canvas.width = imgWidth * 2 + gap;
+    canvas.height = imgHeight;
+
+    let img1 = new Image();
+    let img2 = new Image();
+
+    img1.src = original.src;
+    img2.src = interpreted.src;
+
+    img1.onload = function(){
+        img2.onload = function(){
+
+            // 🎯 FILL BACKGROUND (BLACK)
+            ctx.fillStyle = "black";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // LEFT IMAGE
+            ctx.drawImage(img1, 0, 0, imgWidth, imgHeight);
+
+            // RIGHT IMAGE
+            ctx.drawImage(img2, imgWidth + gap, 0, imgWidth, imgHeight);
+
+            // 🔲 SEPARATOR LINE
+            ctx.strokeStyle = "white";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(imgWidth + gap/2, 0);
+            ctx.lineTo(imgWidth + gap/2, imgHeight);
+            ctx.stroke();
+
+            // DOWNLOAD
+            let link = document.createElement("a");
+            link.download = "ADR_Result.png";
+            link.href = canvas.toDataURL();
+            link.click();
+
+            // SAVE TO SYSTEM
+            let savedImages = JSON.parse(localStorage.getItem("interpretedImages")) || [];
+            savedImages.push(link.href);
+            localStorage.setItem("interpretedImages", JSON.stringify(savedImages));
+
+            // ADMIN NOTIFICATION
+            let adminNotif = JSON.parse(localStorage.getItem("notifications")) || [];
+
+            adminNotif.unshift({
+                title: "Interpreted Images Uploaded",
+                desc: "Interpreter uploaded ADR result",
+                time: new Date().toLocaleString(),
+                status: "unread"
+            });
+
+            localStorage.setItem("notifications", JSON.stringify(adminNotif));
+
+            alert("ADR Image Saved Successfully!");
+        }
+    }
+}
+// REQUEST VERIFICATION
+function requestVerification(){
+    alert("Request sent for verification!");
+}
+
+// LOGOUT
+function logout(){
+    if (confirm("Do you want to sign out and go to home?")) {
+        localStorage.clear();
+        window.location.href="index.html";
+    }
+}
+</script>
+
+</body>
+</html>

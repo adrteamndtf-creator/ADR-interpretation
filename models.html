@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Models Used</title>
+
+<style>
+body { margin:0; font-family:Arial; background:#f4f4f4; }
+
+.topbar {
+    background:#2c5364; color:white; padding:15px;
+    display:flex; justify-content:space-between;
+}
+
+.leftTop { display:flex; gap:15px; align-items:center; }
+.backBtn { cursor:pointer; font-size:20px; }
+
+.container {
+    padding:30px;
+}
+
+.model {
+    background:white;
+    padding:15px;
+    margin:10px 0;
+    border-radius:8px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+    <div class="leftTop">
+        <div class="backBtn" onclick="history.back()">⬅</div>
+        <div>Models Used</div>
+    </div>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<div class="container">
+    <div class="model">yolov8n.pt</div>
+    <div class="model">yolov11.pt</div>
+    <div class="model">custom_model_v1.pt</div>
+</div>
+
+<script>
+function logout(){
+    if (confirm("Do you want to sign out and go to home?")) {
+        localStorage.clear();
+        window.location.href="index.html";
+    }
+}
+</script>
+
+</body>
+</html>

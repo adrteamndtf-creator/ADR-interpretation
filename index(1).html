@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>ADR Portal</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    padding: 0;
+
+    background-image: url("image.png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+
+    /* IMPORTANT */
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* OVERLAY */
+.overlay {
+    flex: 1; /* pushes footer down */
+}
+
+/* HEADER */
+header {
+    padding: 15px 30px;
+    border-bottom: 2px solid #ccc;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* MAIN CONTENT */
+.main {
+    text-align: center;
+    margin-top: 80px;
+}
+
+.main h1 {
+    color: #2c5364;
+}
+
+/* BUTTONS */
+button {
+    padding: 12px 25px;
+    margin: 15px;
+    font-size: 18px;
+    border-radius: 25px;
+    border: none;
+    cursor: pointer;
+}
+
+.about, .login {
+    background: #2c5364;
+    color: white;
+}
+
+/* FOOTER */
+.footer {
+    background: rgba(0, 0, 0, 0.7); /* transparency added */
+    color: white;
+    padding: 20px;
+    backdrop-filter: blur(5px); /* optional glass effect */
+}
+/* FLEX SECTIONS */
+.footer-sections {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+.footer-left,
+.footer-right {
+    width: 45%;
+}
+.footer {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+}
+/* COPYRIGHT */
+.footer-bottom {
+    text-align: center;
+    margin-top: 20px;
+    border-top: 1px solid #555;
+    padding-top: 10px;
+    font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="overlay">
+
+    <!-- HEADER -->
+    <header>
+        <div>
+            <strong>VIKRAM SARABHAI SPACE CENTRE</strong><br>
+            <small>Indian Space Research Organisation</small><br>
+            <small>Government of India</small>
+        </div>
+        <div>
+            <b>Rocket Propellant Plant (RPP) </b>
+            <b>रॉकेट प्रणोदक संयंत्र</b><br>
+            
+        </div>
+        
+         <div>
+            <b>Solid Propulsion Research Entity (SPRE) </b> 
+            <b>सॉलिड प्रोपल्शन रिसर्च एंटिटी </b>
+            
+        </div>
+        <div style="text-align: right;">
+            <strong>विक्रम साराभाई अंतरिक्ष केंद्र</strong><br>
+            <small>भारतीय अंतरिक्ष अनुसंधान संगठन</small><br>
+            <small>भारत सरकार</small>
+        </div>
+    </header>
+
+    <!-- MAIN -->
+    <div class="main">
+        <h1>AUTOMATIC DEFECT RECOGNITION SYSTEM</h1>
+
+        <button class="about" onclick="location.href='about.html'">About</button>
+        <button class="login" onclick="location.href='role.html'">Login</button>
+    </div>
+
+</div>
+
+<!-- FOOTER (ALWAYS AT BOTTOM) -->
+<div class="footer">
+    <div class="footer-sections">
+        <div class="footer-left">
+            <p><strong>Contact Address</strong></p>
+            <p>
+                Vikram Sarabhai Space Centre<br>
+                Thiruvananthapuram,<br>
+                Kerala, India, Pin Code: 695022
+            </p>
+        </div>
+
+        <div class="footer-right">
+            <p><strong>Contact Info</strong></p>
+            <p>
+                Phone: 0471-2565656<br>
+                Email: webmaster@vssc.gov.in
+            </p>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        Copyright © Vikram Sarabhai Space Centre 2026. All Rights Reserved
+    </div>
+</div>
+
+</body>
+</html>

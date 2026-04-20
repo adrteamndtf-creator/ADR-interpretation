@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Interpreter Notifications</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+   
+}
+
+.overlay {
+    background: rgba(255,255,255,0.95);
+    min-height: 100vh;
+}
+
+/* TOP BAR */
+.topbar {
+    background:#2c5364;
+    color:white;
+    padding:15px;
+    display:flex;
+    justify-content:space-between;
+}
+
+.leftTop {
+    display:flex;
+    gap:15px;
+    align-items:center;
+}
+
+.backBtn {
+    cursor:pointer;
+    font-size:20px;
+}
+
+/* CONTENT */
+.container {
+    width: 75%;
+    margin: 40px auto;
+}
+
+/* NOTIFICATION CARD */
+.notification {
+    background: white;
+    padding: 18px;
+    margin: 15px 0;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+}
+
+/* STATUS STYLES */
+.notification.unread {
+    border-left: 6px solid #ff9800; /* ORANGE */
+}
+
+.notification.read {
+    border-left: 6px solid #4caf50; /* GREEN */
+}
+
+/* TEXT */
+.notification h4 {
+    margin: 0;
+    color: #2c5364;
+}
+
+.notification p {
+    margin: 5px 0;
+    font-size: 14px;
+    color: #333;
+}
+
+/* COMMENTS */
+.comment {
+    font-size: 13px;
+    margin: 3px 0;
+}
+
+/* BUTTON */
+.markBtn {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 5px;
+    background: #2c5364;
+    color: white;
+    cursor: pointer;
+}
+
+.markBtn.readBtn {
+    background: gray;
+    cursor: not-allowed;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="overlay">
+
+<!-- TOP BAR -->
+<div class="topbar">
+    <div class="leftTop">
+        <div class="backBtn" onclick="history.back()">⬅</div>
+        <div>Interpreter Notifications</div>
+    </div>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<!-- CONTENT -->
+<div class="container" id="notificationContainer"></div>
+
+</div>
+
+<script>
+
+let apiBaseUrl = "http://127.0.0.1:5000";
+let notifications = [];
+
+// LOAD UI
+async function loadNotifications() {
+    try {
+        let response = await fetch(apiBaseUrl + "/api/interpreter/notifications");
+        notifications = await response.json();
+    } catch (err) {
+        console.error("Error loading notifications:", err);
+        document.getElementById("notificationContainer").innerHTML = "<p>Error loading notifications. Ensure backend is running.</p>";
+        return;
+    }
+
+    let html = "";
+    notifications.reverse();
+
+    notifications.forEach((n, index) => {
+        let commentHTML = "";
+        if (n.comments) {
+            n.comments.forEach(c => {
+                commentHTML += `<div class="comment">💬 ${c}</div>`;
+            });
+        }
+
+        let reuploadHtml = "";
+        if (n.title === "Recheck Required" && n.status === "unread") {
+            reuploadHtml = `
+                <div style="margin-top: 15px;">
+                    <input type="file" id="reuploadFile_${index}" style="display:none" accept="image/*" onchange="handleReupload(event, '${n.request_id}', '${n.image_filename}')">
+                    <button class="markBtn" style="background:#ff9800; color:white;" onclick="document.getElementById('reuploadFile_${index}').click()">Re-upload & Resubmit</button>
+                </div>
+            `;
+        }
+
+        html += `
+            <div class="notification ${n.status}">
+                
+                <div style="width:80%">
+                    <h4>${n.title}</h4>
+                    <p>${n.desc}</p>
+                    <p><small>${n.time}</small></p>
+
+                    <div style="margin-top:8px;">
+                        ${commentHTML}
+                    </div>
+                    
+                    ${reuploadHtml}
+                </div>
+
+                <div>
+                    ${
+                        n.status === "unread"
+                        ? `<button class="markBtn" onclick="markAsRead(${index})">Mark Read</button>`
+                        : `<button class="markBtn readBtn">Read</button>`
+                    }
+                </div>
+
+            </div>
+        `;
+    });
+
+    document.getElementById("notificationContainer").innerHTML = html;
+}
+
+async function handleReupload(event, req_id, original_filename) {
+    let file = event.target.files[0];
+    if(!file) return;
+    
+    let ext_index = original_filename.lastIndexOf('.');
+    let name = ext_index !== -1 ? original_filename.substring(0, ext_index) : original_filename;
+    let ext = ext_index !== -1 ? original_filename.substring(ext_index) : "";
+    let new_filename = name + "_reshot" + ext;
+    
+    let renamedFile = new File([file], new_filename, { type: file.type });
+    
+    let model_id = localStorage.getItem("last_model_id");
+    if (!model_id) {
+        alert("No model selected. Please select a model on the interpretation page first.");
+        event.target.value = "";
+        return;
+    }
+    
+    let formData = new FormData();
+    formData.append("image", renamedFile);
+    formData.append("request_id", req_id);
+    formData.append("model_id", model_id);
+    
+    document.body.style.cursor = 'wait';
+    
+    try {
+        let response = await fetch(apiBaseUrl + "/api/resubmit-recheck", {
+            method: "POST",
+            body: formData
+        });
+        
+        let data = await response.json();
+        document.body.style.cursor = 'default';
+        
+        if (data.success) {
+            alert("Resubmitted successfully as " + data.new_filename);
+            loadNotifications();
+        } else {
+            alert("Error: " + data.error);
+        }
+    } catch (err) {
+        document.body.style.cursor = 'default';
+        console.error(err);
+        alert("Error during resubmission");
+    }
+    event.target.value = "";
+}
+
+function markAsRead(i) {
+    // Normally this would call an API to mark as read in JSON
+    alert("This action is pending backend implementation for status updates.");
+}
+
+function logout(){
+    if (confirm("Do you want to sign out and go to home?")) {
+        localStorage.clear();
+        window.location.href="index.html";
+    }
+}
+
+// INIT
+loadNotifications();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Select Role</title>
+<style>
+body {
+    font-family: Arial;
+    background: #203a43;
+    color: rgb(0, 0, 0);
+    text-align: center;
+    padding-top: 100px;
+    margin: 0;
+    padding: 0;
+
+    background-image: url("image.png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+
+select, button {
+    padding: 10px;
+    margin: 10px;
+    font-size: 16px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Login Portal</h1>
+<h3>Choose Your Role</h3>
+
+<select id="role">
+    <option>Interpreter</option>
+    <option>Facility Manager</option>
+    <option>DGM</option>
+    <option>GM</option>
+    <option>Admin</option>
+</select>
+
+<br>
+
+<button onclick="goNext()">Next</button>
+<button onclick="location.href='index.html'">Home</button>
+
+<script>
+function goNext() {
+    let role = document.getElementById("role").value;
+    localStorage.setItem("selectedRole", role);
+    window.location.href = "login.html";
+}
+</script>
+
+</body>
+</html>

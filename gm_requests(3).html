@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>GM Requests</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    
+}
+
+.overlay {
+    background: rgba(255,255,255,0.9);
+    min-height: 100vh;
+}
+
+.topbar {
+    background:#2c5364;
+    color:white;
+    padding:15px;
+    display:flex;
+    justify-content:space-between;
+}
+
+.leftTop {
+    display:flex;
+    gap:15px;
+    align-items:center;
+}
+
+.backBtn { cursor:pointer; font-size:20px; }
+
+.container {
+    width: 80%;
+    margin: 30px auto;
+}
+
+.request {
+    background:white;
+    padding:15px;
+    margin:10px 0;
+    border-radius:8px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.detailsBox {
+    background:white;
+    padding:20px;
+    margin-top:20px;
+    border-radius:10px;
+}
+
+/* BUTTONS */
+button {
+    padding:8px 12px;
+    margin:5px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+.viewBtn { background:#2c5364; color:white; }
+.approveBtn { background:green; color:white; }
+</style>
+
+</head>
+
+<body>
+
+<div class="overlay">
+
+<div class="topbar">
+    <div class="leftTop">
+        <div class="backBtn" onclick="goBack()">⬅</div>
+        <div>GM - Final Approval Requests</div>
+    </div>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<div class="container" id="requestList"></div>
+<div class="container" id="details"></div>
+
+</div>
+
+<script>
+
+// SAMPLE FINAL REQUESTS
+let requests = JSON.parse(localStorage.getItem("gmRequests")) || [
+    {
+        id: "G001",
+        from: "DGM",
+        subject: "RS2 Motor Inspection",
+        details: "All checks completed. Awaiting final approval",
+        status: "pending"
+    },
+    {
+        id: "G002",
+        from: "DGM",
+        subject: "A1shot Analysis",
+        details: "Verified and ready for closure",
+        status: "pending"
+    }
+];
+
+localStorage.setItem("gmRequests", JSON.stringify(requests));
+
+// LOAD LIST
+function loadRequests(){
+    let html = "";
+
+    requests.forEach((r, index) => {
+        html += `
+            <div class="request">
+                <span>${r.subject} (from ${r.from})</span>
+                <button class="viewBtn" onclick="viewRequest(${index})">View</button>
+            </div>
+        `;
+    });
+
+    document.getElementById("requestList").innerHTML = html;
+}
+
+// VIEW DETAILS
+function viewRequest(i){
+    let r = requests[i];
+
+    document.getElementById("details").innerHTML = `
+        <div class="detailsBox">
+            <h3>${r.subject}</h3>
+            <p><b>From:</b> ${r.from}</p>
+            <p><b>Details:</b> ${r.details}</p>
+
+            <button class="approveBtn" onclick="approveRequest(${i})">
+                Final Approve & Generate Report
+            </button>
+        </div>
+    `;
+}
+
+// FINAL APPROVAL
+function approveRequest(i){
+
+    let approved = requests[i];
+
+    // SAVE REPORT
+    let reports = JSON.parse(localStorage.getItem("finalReports")) || [];
+
+    reports.push({
+        title: approved.subject,
+        approvedBy: "GM",
+        time: new Date().toLocaleString(),
+        status: "Completed"
+    });
+
+    localStorage.setItem("finalReports", JSON.stringify(reports));
+
+    alert("Final Approved ✅ Report Generated");
+
+    requests.splice(i,1);
+    localStorage.setItem("gmRequests", JSON.stringify(requests));
+
+    document.getElementById("details").innerHTML = "";
+    loadRequests();
+}
+
+// BACK
+function goBack(){
+    window.location.href = "gm_dashboard.html";
+}
+
+// LOGOUT
+function logout(){
+    if (confirm("Do you want to sign out and go to home?")) {
+        localStorage.clear();
+        window.location.href="index.html";
+    }
+}
+// INIT
+loadRequests();
+
+</script>
+
+</body>
+</html>

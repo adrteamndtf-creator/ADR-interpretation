@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Recent Activities</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+
+    /* SAME LIGHT BACKGROUND */
+    background: url('https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?q=80&w=1600') no-repeat center center/cover;
+}
+
+.overlay {
+    background: rgba(255,255,255,0.9);
+    min-height: 100vh;
+}
+
+/* TOP BAR */
+.topbar {
+    background:#2c5364;
+    color:white;
+    padding:15px;
+    display:flex;
+    justify-content:space-between;
+}
+
+.leftTop {
+    display:flex;
+    gap:15px;
+    align-items:center;
+}
+
+.backBtn {
+    cursor:pointer;
+    font-size:20px;
+}
+
+/* CONTENT */
+.container {
+    width: 80%;
+    margin: 40px auto;
+}
+
+/* ACTIVITY BOX */
+.activity {
+    background:white;
+    padding:15px;
+    margin:10px 0;
+    border-radius:8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.activity h4 {
+    margin:0;
+    color:#2c5364;
+}
+
+.activity p {
+    margin:5px 0 0;
+    font-size:14px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="overlay">
+
+<!-- TOP BAR -->
+<div class="topbar">
+    <div class="leftTop">
+        <div class="backBtn" onclick="history.back()">⬅</div>
+        <div>Recent Activities</div>
+    </div>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<!-- CONTENT -->
+<div class="container" id="activityContainer"></div>
+
+</div>
+
+<script>
+
+// SAMPLE ACTIVITIES (you can later make dynamic)
+let activities = [
+    { title: "Admin Login", desc: "Admin logged in successfully", time: "Today - 10:15 AM" },
+    { title: "User Created", desc: "New user 'Engineer1' registered", time: "Today - 09:45 AM" },
+    { title: "Profile Updated", desc: "Admin updated profile details", time: "Yesterday - 05:30 PM" },
+    { title: "Backup Accessed", desc: "Viewed interpreted images (RS2)", time: "Yesterday - 03:10 PM" }
+];
+
+// LOAD ACTIVITIES
+let html = "";
+activities.forEach(a => {
+    html += `
+        <div class="activity">
+            <h4>${a.title}</h4>
+            <p>${a.desc}</p>
+            <p><small>${a.time}</small></p>
+        </div>
+    `;
+});
+
+document.getElementById("activityContainer").innerHTML = html;
+
+// LOGOUT
+function logout(){
+    if (confirm("Do you want to sign out and go to home?")) {
+        localStorage.clear();
+        window.location.href="index.html";
+    }
+}
+</script>
+
+</body>
+</html>

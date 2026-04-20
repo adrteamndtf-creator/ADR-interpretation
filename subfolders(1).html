@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Subfolders</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+body { margin:0; font-family:Arial; background:#f4f4f4; }
+
+.topbar {
+    background:#2c5364; color:white; padding:15px;
+    display:flex; justify-content:space-between;
+}
+
+.leftTop { display:flex; gap:15px; align-items:center; }
+.backBtn { cursor:pointer; font-size:20px; }
+
+.container {
+    width: 300px;
+    margin: 50px auto;
+}
+
+.folder {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #2c5364;
+    color: white;
+    padding: 12px 15px;
+    margin: 10px 0;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.folder:hover {
+    background: #00c6ff;
+}
+
+/* Folder Icon */
+.folderIcon {
+    font-size: 22px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+    <div class="leftTop">
+        <div class="backBtn" onclick="history.back()">⬅</div>
+        <div id="title"></div>
+    </div>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<div class="container" id="folders"></div>
+
+<script>
+
+let folderName = localStorage.getItem("selectedFolder");
+document.getElementById("title").innerText = folderName + " Subfolders";
+
+// same subfolders for demo
+let subfolders = ["A1shot","AHshot","A2shot","ANshot","B1shot","BHshot","B2shot","BNshot"];
+
+let html = "";
+subfolders.forEach(f => {
+   html += `
+    <div class="folder" onclick="openImages('${f}')">
+        <span class="folderIcon">📁</span>
+        <span>${f}</span>
+    </div>
+`;
+});
+
+document.getElementById("folders").innerHTML = html;
+
+function logout(){
+    if (confirm("Do you want to sign out and go to home?")) {
+        localStorage.clear();
+        window.location.href="index.html";
+    }
+}
+function openImages(sub){
+    localStorage.setItem("selectedSubfolder", sub);
+    window.location.href = "images.html";
+}
+</script>
+
+</body>
+</html>

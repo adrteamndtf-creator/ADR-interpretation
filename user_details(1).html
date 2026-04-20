@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>User Details</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #f4f4f4;
+}
+
+/* TOP BAR */
+.topbar {
+    background: #2c5364;
+    color: white;
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.leftTop {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+}
+
+.backBtn {
+    cursor: pointer;
+    font-size: 20px;
+}
+
+/* BUTTONS */
+.container {
+    text-align: center;
+    margin-top: 100px;
+}
+
+button {
+    padding: 12px 25px;
+    margin: 20px;
+    font-size: 18px;
+    border-radius: 25px;
+    border: none;
+    cursor: pointer;
+    background: #2c5364;
+    color: white;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="topbar">
+    <div class="leftTop">
+        <div class="backBtn" onclick="history.back()">⬅</div>
+        <div>User Details</div>
+    </div>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<div class="container">
+    <button onclick="location.href='new_user.html'">New User</button>
+    <button onclick="location.href='update_user.html'">Update / Modify User</button>
+</div>
+
+<script>
+function logout(){
+    if (confirm("Do you want to sign out and go to home?")) {
+        localStorage.clear();
+        window.location.href="index.html";
+    }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Interpreter Notifications</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+   
+}
+
+.overlay {
+    background: rgba(255,255,255,0.95);
+    min-height: 100vh;
+}
+
+/* TOP BAR */
+.topbar {
+    background:#2c5364;
+    color:white;
+    padding:15px;
+    display:flex;
+    justify-content:space-between;
+}
+
+.leftTop {
+    display:flex;
+    gap:15px;
+    align-items:center;
+}
+
+.backBtn {
+    cursor:pointer;
+    font-size:20px;
+}
+
+/* CONTENT */
+.container {
+    width: 75%;
+    margin: 40px auto;
+}
+
+/* NOTIFICATION CARD */
+.notification {
+    background: white;
+    padding: 18px;
+    margin: 15px 0;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+}
+
+/* STATUS STYLES */
+.notification.unread {
+    border-left: 6px solid #ff9800; /* ORANGE */
+}
+
+.notification.read {
+    border-left: 6px solid #4caf50; /* GREEN */
+}
+
+/* TEXT */
+.notification h4 {
+    margin: 0;
+    color: #2c5364;
+}
+
+.notification p {
+    margin: 5px 0;
+    font-size: 14px;
+    color: #333;
+}
+
+/* COMMENTS */
+.comment {
+    font-size: 13px;
+    margin: 3px 0;
+}
+
+/* BUTTON */
+.markBtn {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 5px;
+    background: #2c5364;
+    color: white;
+    cursor: pointer;
+}
+
+.markBtn.readBtn {
+    background: gray;
+    cursor: not-allowed;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="overlay">
+
+<!-- TOP BAR -->
+<div class="topbar">
+    <div class="leftTop">
+        <div class="backBtn" onclick="history.back()">⬅</div>
+        <div>Interpreter Notifications</div>
+    </div>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<!-- CONTENT -->
+<div class="container" id="notificationContainer"></div>
+
+</div>
+
+<script>
+
+// LOAD OR CREATE NOTIFICATIONS
+let notifications = JSON.parse(localStorage.getItem("interpreterNotifications")) || [
+    {
+        title: "Correction Required",
+        desc: "Recheck A1shot images",
+        time: "Today - 09:10 AM",
+        status: "unread",
+        comments: [
+            "Check crack near nozzle region",
+            "Image 3 has marking issue"
+        ]
+    },
+    {
+        title: "Request Approval",
+        desc: "RS2 interpretation approved",
+        time: "Today - 10:20 AM",
+        status: "unread",
+        comments: []
+    }
+];
+
+localStorage.setItem("interpreterNotifications", JSON.stringify(notifications));
+
+// LOAD UI
+function loadNotifications() {
+    let html = "";
+
+    notifications.forEach((n, index) => {
+
+        let commentHTML = "";
+        n.comments.forEach(c => {
+            commentHTML += `<div class="comment">💬 ${c}</div>`;
+        });
+
+        html += `
+            <div class="notification ${n.status}">
+                
+                <div style="width:80%">
+                    <h4>${n.title}</h4>
+                    <p>${n.desc}</p>
+                    <p><small>${n.time}</small></p>
+
+                    <div style="margin-top:8px;">
+                        ${commentHTML}
+                    </div>
+                </div>
+
+                <div>
+                    ${
+                        n.status === "unread"
+                        ? `<button class="markBtn" onclick="markAsRead(${index})">Mark Read</button>`
+                        : `<button class="markBtn readBtn">Read</button>`
+                    }
+                </div>
+
+            </div>
+        `;
+    });
+
+    document.getElementById("notificationContainer").innerHTML = html;
+}
+
+// MARK AS READ
+function markAsRead(i) {
+    notifications[i].status = "read";
+    localStorage.setItem("interpreterNotifications", JSON.stringify(notifications));
+    loadNotifications();
+}
+
+// LOGOUT
+function logout(){
+    if (confirm("Do you want to sign out and go to home?")) {
+        localStorage.clear();
+        window.location.href="index.html";
+    }
+}
+// INIT
+loadNotifications();
+
+</script>
+
+</body>
+</html>

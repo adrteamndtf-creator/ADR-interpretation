@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>GM Notifications</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    
+}
+
+.overlay {
+    background: rgba(255,255,255,0.92);
+    min-height: 100vh;
+}
+
+/* TOPBAR */
+.topbar {
+    background:#2c5364;
+    color:white;
+    padding:15px;
+    display:flex;
+    justify-content:space-between;
+}
+
+.leftTop {
+    display:flex;
+    gap:15px;
+    align-items:center;
+}
+
+.backBtn { cursor:pointer; font-size:20px; }
+
+/* CONTENT */
+.container {
+    width: 80%;
+    margin: 30px auto;
+}
+
+/* NOTIFICATION */
+.notification {
+    background:white;
+    padding:15px;
+    margin:10px 0;
+    border-radius:8px;
+}
+
+/* LINK STYLE */
+.viewLink {
+    color: blue;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+/* DETAILS */
+.detailsBox {
+    background:white;
+    padding:20px;
+    margin-top:20px;
+    border-radius:10px;
+}
+
+/* BUTTON */
+button {
+    padding:8px 12px;
+    margin:5px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+.approveBtn { background:green; color:white; }
+.recheckBtn { background:#f44336; color:white; }
+</style>
+
+</head>
+
+<body>
+
+<div class="overlay">
+
+<!-- TOPBAR -->
+<div class="topbar">
+    <div class="leftTop">
+        <div class="backBtn" onclick="goBack()">⬅</div>
+        <div>GM Notifications</div>
+    </div>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<!-- LIST -->
+<div class="container" id="notifList"></div>
+
+<!-- DETAILS -->
+<div class="container" id="details"></div>
+
+</div>
+
+<script>
+
+// SAMPLE NOTIFICATIONS
+let notifications = JSON.parse(localStorage.getItem("gmNotifications")) || [
+    {
+        id: "GN001",
+        text: "New request for RS2 Motor Inspection",
+        from: "DGM",
+        details: "All verification completed. Awaiting final approval",
+        status: "unread"
+    },
+    {
+        id: "GN002",
+        text: "New request for A1shot Analysis",
+        from: "DGM",
+        details: "Reverification done successfully",
+        status: "unread"
+    }
+];
+
+localStorage.setItem("gmNotifications", JSON.stringify(notifications));
+
+// LOAD LIST
+function loadNotifications(){
+    let html = "";
+
+    notifications.forEach((n, index) => {
+        html += `
+            <div class="notification">
+                ${n.text} 
+                <span class="viewLink" onclick="viewDetails(${index})">
+                    Click here to view
+                </span>
+            </div>
+        `;
+    });
+
+    document.getElementById("notifList").innerHTML = html;
+}
+
+// VIEW DETAILS
+function viewDetails(i){
+    let n = notifications[i];
+
+    document.getElementById("details").innerHTML = `
+        <div class="detailsBox">
+            <h3>${n.text}</h3>
+            <p><b>From:</b> ${n.from}</p>
+            <p><b>Details:</b> ${n.details}</p>
+
+            <button class="recheckBtn" onclick="sendRecheck(${i})">
+                Send for Rechecking
+            </button>
+
+            <button class="approveBtn" onclick="approve(${i})">
+                Final Approve
+            </button>
+        </div>
+    `;
+}
+
+// APPROVE
+function approve(i){
+
+    let approved = notifications[i];
+
+    // SAVE REPORT
+    let reports = JSON.parse(localStorage.getItem("finalReports")) || [];
+
+    reports.push({
+        title: approved.text,
+        approvedBy: "GM",
+        time: new Date().toLocaleString(),
+        status: "Completed"
+    });
+
+    localStorage.setItem("finalReports", JSON.stringify(reports));
+
+    alert("Final Approved ✅ Report Generated");
+
+    notifications.splice(i,1);
+    localStorage.setItem("gmNotifications", JSON.stringify(notifications));
+
+    document.getElementById("details").innerHTML = "";
+    loadNotifications();
+}
+
+// SEND RECHECK
+function sendRecheck(i){
+    alert("Sent for Rechecking 🔁");
+
+    let fmTasks = JSON.parse(localStorage.getItem("fmTasks")) || [];
+
+    fmTasks.push({
+        title: notifications[i].text,
+        desc: "Rechecking requested by GM",
+        time: new Date().toLocaleString(),
+        status: "recheck"
+    });
+
+    localStorage.setItem("fmTasks", JSON.stringify(fmTasks));
+
+    notifications.splice(i,1);
+    localStorage.setItem("gmNotifications", JSON.stringify(notifications));
+
+    document.getElementById("details").innerHTML = "";
+    loadNotifications();
+}
+
+// BACK
+function goBack(){
+    window.location.href = "gm_dashboard.html";
+}
+
+// LOGOUT
+function logout(){
+    if (confirm("Do you want to sign out and go to home?")) {
+        localStorage.clear();
+        window.location.href="index.html";
+    }
+}
+// INIT
+loadNotifications();
+
+</script>
+
+</body>
+</html>

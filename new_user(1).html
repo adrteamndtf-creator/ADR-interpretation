@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>New User Registration</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #f4f4f4;
+}
+
+/* TOP BAR */
+.topbar {
+    background: #2c5364;
+    color: white;
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.leftTop {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+}
+
+.backBtn {
+    cursor: pointer;
+    font-size: 20px;
+}
+
+/* FORM */
+.formBox {
+    background: white;
+    padding: 20px;
+    width: 400px;
+    margin: 50px auto;
+    border-radius: 10px;
+    text-align: center;
+}
+
+input {
+    width: 90%;
+    padding: 10px;
+    margin: 8px;
+}
+
+img {
+    width: 100px;
+    border-radius: 50%;
+    cursor: pointer;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="topbar">
+    <div class="leftTop">
+        <div class="backBtn" onclick="history.back()">⬅</div>
+        <div>New User Registration</div>
+    </div>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<div class="formBox">
+
+    <h2>Register New User</h2>
+
+    <!-- CLICKABLE IMAGE -->
+    <img id="profileImg" src="https://cdn-icons-png.flaticon.com/512/149/149071.png"
+    onclick="document.getElementById('imageUpload').click()">
+
+    <input type="file" id="imageUpload" style="display:none" onchange="previewImage(event)">
+
+    <input id="id" placeholder="ID">
+    <input id="name" placeholder="Name">
+    <input id="section" placeholder="Section">
+    <input id="designation" placeholder="Designation">
+    <input id="email" placeholder="Email">
+    <input id="phone" placeholder="Phone">
+    <input id="username" placeholder=" Create a Username">
+    <input id="password" placeholder="Create a Password">
+
+    <button onclick="saveUser()">Register</button>
+
+</div>
+
+<script>
+function previewImage(event) {
+    let reader = new FileReader();
+    reader.onload = function(e) {
+        document.getElementById("profileImg").src = e.target.result;
+    };
+    reader.readAsDataURL(event.target.files[0]);
+}
+
+function saveUser() {
+    let reader = new FileReader();
+    let file = document.getElementById("imageUpload").files[0];
+
+    let user = {
+        id: document.getElementById("id").value,
+        name: document.getElementById("name").value,
+        section: document.getElementById("section").value,
+        designation: document.getElementById("designation").value,
+        email: document.getElementById("email").value,
+        phone: document.getElementById("phone").value,
+        username: document.getElementById("username").value,
+        password: document.getElementById("password").value,
+        image: ""
+    };
+
+    if(file){
+        reader.onload = function(e){
+            user.image = e.target.result;
+            storeUser(user);
+        };
+        reader.readAsDataURL(file);
+    } else {
+        user.image = "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+        storeUser(user);
+    }
+}
+
+function storeUser(user){
+    let users = JSON.parse(localStorage.getItem("allUsers")) || [];
+    users.push(user);
+    localStorage.setItem("allUsers", JSON.stringify(users));
+
+    alert("User Registered Successfully!");
+}
+
+function logout(){
+    if (confirm("Do you want to sign out and go to home?")) {
+        localStorage.clear();
+        window.location.href="index.html";
+    }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Folders</title>
+
+<style>
+body { margin:0; font-family:Arial; background:#f4f4f4; }
+
+.topbar {
+    background:#2c5364; color:white; padding:15px;
+    display:flex; justify-content:space-between;
+}
+
+.leftTop { display:flex; gap:15px; align-items:center; }
+.backBtn { cursor:pointer; font-size:20px; }
+
+.container {
+    text-align:center;
+    margin-top:100px;
+}
+
+.folder {
+    display:inline-block;
+    background:#2c5364;
+    color:white;
+    padding:20px;
+    margin:20px;
+    border-radius:10px;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+    <div class="leftTop">
+        <div class="backBtn" onclick="history.back()">⬅</div>
+        <div>Interpreted Images</div>
+    </div>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<div class="container">
+    <div class="folder" onclick="openFolder('RS2')">RS2</div>
+    <div class="folder" onclick="openFolder('RH200')">RH200</div>
+</div>
+
+<script>
+function openFolder(name){
+    localStorage.setItem("selectedFolder", name);
+    window.location.href = "subfolders.html";
+}
+
+function logout(){
+    if (confirm("Do you want to sign out and go to home?")) {
+        localStorage.clear();
+        window.location.href="index.html";
+    }
+}
+</script>
+
+</body>
+</html>

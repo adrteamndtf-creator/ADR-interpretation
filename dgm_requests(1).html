@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>DGM Requests</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    
+}
+
+.overlay {
+    background: rgba(255,255,255,0.9);
+    min-height: 100vh;
+}
+
+.topbar {
+    background:#2c5364;
+    color:white;
+    padding:15px;
+    display:flex;
+    justify-content:space-between;
+}
+
+.leftTop {
+    display:flex;
+    gap:15px;
+    align-items:center;
+}
+
+.backBtn { cursor:pointer; font-size:20px; }
+
+.container {
+    width: 80%;
+    margin: 30px auto;
+}
+
+.request {
+    background:white;
+    padding:15px;
+    margin:10px 0;
+    border-radius:8px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+/* DETAILS */
+.detailsBox {
+    background:white;
+    padding:20px;
+    margin-top:20px;
+    border-radius:10px;
+}
+
+/* BUTTONS */
+button {
+    padding:8px 12px;
+    margin:5px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+.viewBtn { background:#2c5364; color:white; }
+.approveBtn { background:green; color:white; }
+.recheckBtn { background:#f44336; color:white; }
+</style>
+
+</head>
+
+<body>
+
+<div class="overlay">
+
+<div class="topbar">
+    <div class="leftTop">
+        <div class="backBtn" onclick="goBack()">⬅</div>
+        <div>DGM Requests</div>
+    </div>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<div class="container" id="requestList"></div>
+
+<div class="container" id="details"></div>
+
+</div>
+
+<script>
+
+// SAMPLE REQUESTS
+let requests = JSON.parse(localStorage.getItem("dgmRequests")) || [
+    {
+        id: "REQ001",
+        from: "Facility Manager",
+        subject: "RS2 Motor Inspection",
+        details: "Inspection completed, awaiting approval",
+        status: "pending"
+    },
+    {
+        id: "REQ002",
+        from: "Interpreter",
+        subject: "A1shot Analysis",
+        details: "Analysis done, needs verification",
+        status: "pending"
+    }
+];
+
+localStorage.setItem("dgmRequests", JSON.stringify(requests));
+
+// LOAD REQUEST LIST
+function loadRequests(){
+    let html = "";
+
+    requests.forEach((r, index) => {
+        html += `
+            <div class="request">
+                <span>Request from ${r.from}</span>
+                <button class="viewBtn" onclick="viewRequest(${index})">View</button>
+            </div>
+        `;
+    });
+
+    document.getElementById("requestList").innerHTML = html;
+}
+
+// VIEW DETAILS
+function viewRequest(i){
+    let r = requests[i];
+
+    document.getElementById("details").innerHTML = `
+        <div class="detailsBox">
+            <h3>${r.subject}</h3>
+            <p><b>From:</b> ${r.from}</p>
+            <p><b>Details:</b> ${r.details}</p>
+
+            <button class="recheckBtn" onclick="sendRecheck(${i})">
+                Send for Reverification
+            </button>
+
+            <button class="approveBtn" onclick="approveRequest(${i})">
+                Approve
+            </button>
+        </div>
+    `;
+}
+
+// APPROVE
+function approveRequest(i){
+    alert("Request Approved ✅");
+
+    requests.splice(i,1);
+    localStorage.setItem("dgmRequests", JSON.stringify(requests));
+
+    document.getElementById("details").innerHTML = "";
+    loadRequests();
+}
+
+// SEND FOR RECHECK
+function sendRecheck(i){
+    alert("Sent for Reverification 🔁");
+
+    // ADD TASK TO FACILITY MANAGER
+    let fmTasks = JSON.parse(localStorage.getItem("fmTasks")) || [];
+
+    fmTasks.push({
+        title: requests[i].subject,
+        desc: "Reverification requested by DGM",
+        time: new Date().toLocaleString(),
+        status: "recheck"
+    });
+
+    localStorage.setItem("fmTasks", JSON.stringify(fmTasks));
+
+    requests.splice(i,1);
+    localStorage.setItem("dgmRequests", JSON.stringify(requests));
+
+    document.getElementById("details").innerHTML = "";
+    loadRequests();
+}
+
+// BACK
+function goBack(){
+    window.location.href = "dgm_dashboard.html";
+}
+
+// LOGOUT
+function logout(){
+    if (confirm("Do you want to sign out and go to home?")) {
+        localStorage.clear();
+        window.location.href="index.html";
+    }
+}
+// INIT
+loadRequests();
+
+</script>
+
+</body>
+</html>

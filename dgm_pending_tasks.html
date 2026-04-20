@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>DGM Pending Tasks</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    
+}
+
+.overlay {
+    background: rgba(255,255,255,0.9);
+    min-height: 100vh;
+}
+
+.topbar {
+    background:#2c5364;
+    color:white;
+    padding:15px;
+    display:flex;
+    justify-content:space-between;
+}
+
+.leftTop {
+    display:flex;
+    gap:15px;
+    align-items:center;
+}
+
+.backBtn { cursor:pointer; font-size:20px; }
+
+.container {
+    width: 80%;
+    margin: 30px auto;
+}
+
+/* TASK CARD */
+.task {
+    background:white;
+    padding:15px;
+    margin:10px 0;
+    border-radius:8px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+/* DETAILS */
+.detailsBox {
+    background:white;
+    padding:20px;
+    margin-top:20px;
+    border-radius:10px;
+}
+
+/* BUTTONS */
+button {
+    padding:8px 12px;
+    margin:5px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+.viewBtn { background:#2c5364; color:white; }
+.approveBtn { background:green; color:white; }
+.recheckBtn { background:#f44336; color:white; }
+</style>
+
+</head>
+
+<body>
+
+<div class="overlay">
+
+<!-- TOPBAR -->
+<div class="topbar">
+    <div class="leftTop">
+        <div class="backBtn" onclick="goBack()">⬅</div>
+        <div>DGM Pending Tasks</div>
+    </div>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<!-- LIST -->
+<div class="container" id="taskList"></div>
+
+<!-- DETAILS -->
+<div class="container" id="details"></div>
+
+</div>
+
+<script>
+
+// SAMPLE TASKS
+let tasks = JSON.parse(localStorage.getItem("dgmTasks")) || [
+    {
+        id: "T001",
+        from: "Interpreter",
+        subject: "RS2 Interpretation",
+        details: "Verification required before approval",
+        status: "pending"
+    },
+    {
+        id: "T002",
+        from: "Facility Manager",
+        subject: "Rechecked A1shot",
+        details: "Ready for final approval",
+        status: "pending"
+    }
+];
+
+localStorage.setItem("dgmTasks", JSON.stringify(tasks));
+
+// LOAD TASK LIST
+function loadTasks(){
+    let html = "";
+
+    tasks.forEach((t, index) => {
+        html += `
+            <div class="task">
+                <span>${t.subject} (from ${t.from})</span>
+                <button class="viewBtn" onclick="viewTask(${index})">View</button>
+            </div>
+        `;
+    });
+
+    document.getElementById("taskList").innerHTML = html;
+}
+
+// VIEW DETAILS
+function viewTask(i){
+    let t = tasks[i];
+
+    document.getElementById("details").innerHTML = `
+        <div class="detailsBox">
+            <h3>${t.subject}</h3>
+            <p><b>From:</b> ${t.from}</p>
+            <p><b>Details:</b> ${t.details}</p>
+
+            <textarea id="comment${i}" placeholder="Enter rechecking comments..."
+style="width:100%; margin-top:10px; padding:8px;"></textarea>
+
+<button class="recheckBtn" onclick="sendRecheck(${i})">
+    Send for Rechecking
+</button>
+
+            <button class="approveBtn" onclick="approveTask(${i})">
+                Verify & Approve
+            </button>
+        </div>
+    `;
+}
+
+// APPROVE TASK
+function approveTask(i){
+    alert("Task Verified & Approved ✅");
+
+    tasks.splice(i,1);
+    localStorage.setItem("dgmTasks", JSON.stringify(tasks));
+
+    document.getElementById("details").innerHTML = "";
+    loadTasks();
+}
+
+// SEND FOR RECHECK
+function sendRecheck(i){
+
+    let commentBox = document.getElementById("comment" + i);
+    let comment = commentBox.value.trim();
+
+    if(comment === ""){
+        alert("Please add comment before sending for recheck");
+        return;
+    }
+
+    let fmTasks = JSON.parse(localStorage.getItem("fmTasks")) || [];
+
+    fmTasks.push({
+        title: tasks[i].subject,
+        desc: "Rechecking requested by DGM",
+        comment: comment,
+        time: new Date().toLocaleString(),
+        status: "recheck"
+    });
+
+    localStorage.setItem("fmTasks", JSON.stringify(fmTasks));
+
+    alert("Sent for Rechecking with comment 🔁");
+
+    tasks.splice(i,1);
+    localStorage.setItem("dgmTasks", JSON.stringify(tasks));
+
+    document.getElementById("details").innerHTML = "";
+    loadTasks();
+}
+// BACK
+function goBack(){
+    window.location.href = "dgm_dashboard.html";
+}
+
+// LOGOUT
+function logout(){
+    if (confirm("Do you want to sign out and go to home?")) {
+        localStorage.clear();
+        window.location.href="index.html";
+    }
+}
+// INIT
+loadTasks();
+
+</script>
+
+</body>
+</html>

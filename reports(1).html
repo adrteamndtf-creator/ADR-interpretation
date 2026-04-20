@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Reports</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    
+}
+
+.overlay {
+    background: rgba(255,255,255,0.92);
+    min-height: 100vh;
+}
+
+/* TOPBAR */
+.topbar {
+    background:#2c5364;
+    color:white;
+    padding:15px;
+    display:flex;
+    justify-content:space-between;
+}
+
+.leftTop {
+    display:flex;
+    gap:15px;
+    align-items:center;
+}
+
+.backBtn { cursor:pointer; font-size:20px; }
+
+/* CONTENT */
+.container {
+    width: 85%;
+    margin: 30px auto;
+}
+
+/* REPORT CARD */
+.report {
+    background:white;
+    padding:15px;
+    margin:10px 0;
+    border-radius:8px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+/* DETAILS */
+.detailsBox {
+    background:white;
+    padding:20px;
+    margin-top:20px;
+    border-radius:10px;
+}
+
+/* BUTTON */
+button {
+    padding:8px 12px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+    background:#2c5364;
+    color:white;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="overlay">
+
+<!-- TOPBAR -->
+<div class="topbar">
+    <div class="leftTop">
+        <div class="backBtn" onclick="goBack()">⬅</div>
+        <div>Reports</div>
+    </div>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<!-- LIST -->
+<div class="container" id="reportList"></div>
+
+<!-- DETAILS -->
+<div class="container" id="reportDetails"></div>
+
+</div>
+
+<script>
+
+// DEMO REPORTS (for now)
+let reports = JSON.parse(localStorage.getItem("finalReports")) || [
+    {
+        id: "R001",
+        title: "RS2 Motor Inspection",
+        approvedBy: "GM",
+        date: "Today",
+        status: "Completed",
+        summary: "Inspection completed successfully. No major defects found."
+    },
+    {
+        id: "R002",
+        title: "A1shot Analysis",
+        approvedBy: "GM",
+        date: "Yesterday",
+        status: "Completed",
+        summary: "Minor corrections were made and verified."
+    }
+];
+
+localStorage.setItem("finalReports", JSON.stringify(reports));
+
+// LOAD REPORT LIST
+function loadReports(){
+    let html = "";
+
+    reports.forEach((r, index) => {
+        html += `
+            <div class="report">
+                <span>${r.title} (${r.status})</span>
+                <button onclick="viewReport(${index})">View</button>
+            </div>
+        `;
+    });
+
+    document.getElementById("reportList").innerHTML = html;
+}
+
+// VIEW REPORT
+function viewReport(i){
+    let r = reports[i];
+
+    document.getElementById("reportDetails").innerHTML = `
+        <div class="detailsBox">
+            <h3>${r.title}</h3>
+            <p><b>Report ID:</b> ${r.id}</p>
+            <p><b>Approved By:</b> ${r.approvedBy}</p>
+            <p><b>Date:</b> ${r.date}</p>
+            <p><b>Status:</b> ${r.status}</p>
+
+            <hr>
+
+            <p><b>Summary:</b></p>
+            <p>${r.summary}</p>
+        </div>
+    `;
+}
+
+// BACK (smart navigation)
+function goBack(){
+    let role = localStorage.getItem("selectedRole");
+
+    if(role === "GM"){
+        window.location.href = "gm_dashboard.html";
+    }
+    else if(role === "DGM"){
+        window.location.href = "dgm_dashboard.html";
+    }
+    else if(role === "Facility Manager"){
+        window.location.href = "facility_manager_dashboard.html";
+    }
+    else{
+        window.location.href = "index.html";
+    }
+}
+
+// LOGOUT
+function logout(){
+    if (confirm("Do you want to sign out and go to home?")) {
+        localStorage.clear();
+        window.location.href="index.html";
+    }
+}
+// INIT
+loadReports();
+
+</script>
+
+</body>
+</html>

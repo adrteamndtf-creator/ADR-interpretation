@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>DGM Profile</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+
+    /* SAME BACKGROUND */
+   
+}
+
+.overlay {
+    background: rgba(255,255,255,0.9);
+    min-height: 100vh;
+}
+
+/* TOPBAR */
+.topbar {
+    background:#2c5364;
+    color:white;
+    padding:15px;
+    display:flex;
+    justify-content:space-between;
+}
+
+.leftTop {
+    display:flex;
+    gap:15px;
+    align-items:center;
+}
+
+.backBtn {
+    cursor:pointer;
+    font-size:20px;
+}
+
+/* PROFILE BOX */
+.profileBox {
+    width: 350px;
+    margin: 50px auto;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.profileBox img {
+    width: 100px;
+    border-radius: 50%;
+    margin-bottom: 15px;
+}
+
+.profileBox p {
+    text-align: left;
+    margin: 8px 0;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="overlay">
+
+<!-- TOP BAR -->
+<div class="topbar">
+    <div class="leftTop">
+        <div class="backBtn" onclick="history.back()">⬅</div>
+        <div>DGM Profile</div>
+    </div>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<!-- PROFILE -->
+<div class="profileBox">
+
+    <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png">
+
+    <p><b>ID:</b> DGM001</p>
+    <p><b>Name:</b> DGM Officer</p>
+    <p><b>Section:</b> Management</p>
+    <p><b>Designation:</b> Deputy General Manager</p>
+    <p><b>Email:</b> dgm@adr.com</p>
+    <p><b>Phone:</b> 9876543210</p>
+    <p><b>Username:</b> dgm</p>
+
+</div>
+
+</div>
+
+<script>
+function logout(){
+    if (confirm("Do you want to sign out and go to home?")) {
+        localStorage.clear();
+        window.location.href="index.html";
+    }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Model Management</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+
+   
+}
+
+.overlay {
+    background: rgba(255,255,255,0.9);
+    min-height: 100vh;
+}
+
+/* TOPBAR */
+.topbar {
+    background:#2c5364;
+    color:white;
+    padding:15px;
+    display:flex;
+    justify-content:space-between;
+}
+
+.leftTop {
+    display:flex;
+    gap:15px;
+    align-items:center;
+}
+
+.backBtn {
+    cursor:pointer;
+    font-size:20px;
+}
+
+/* CONTENT */
+.container {
+    width: 80%;
+    margin: 30px auto;
+}
+
+/* MODEL CARD */
+.model {
+    background:white;
+    padding:15px;
+    margin:10px 0;
+    border-radius:8px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    box-shadow:0 2px 5px rgba(0,0,0,0.2);
+}
+
+/* BUTTONS */
+button {
+    padding:6px 10px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+.deleteBtn {
+    background:#f44336;
+    color:white;
+}
+
+.uploadBox {
+    margin-top:20px;
+    text-align:center;
+}
+
+.uploadBox button {
+    background:#2c5364;
+    color:white;
+    padding:10px 15px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="overlay">
+
+<!-- TOPBAR -->
+<div class="topbar">
+    <div class="leftTop">
+        <div class="backBtn" onclick="history.back()">⬅</div>
+        <div>Model Management</div>
+    </div>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<!-- CONTENT -->
+<div class="container">
+
+    <h3>Available Models</h3>
+    <div id="modelList"></div>
+
+    <!-- UPLOAD -->
+    <div class="uploadBox">
+        <input type="file" id="modelFile" style="display:none" onchange="uploadModel(event)">
+        <button onclick="document.getElementById('modelFile').click()">Upload New Model</button>
+    </div>
+
+</div>
+
+</div>
+
+<script>
+
+// LOAD MODELS
+let models = JSON.parse(localStorage.getItem("models")) || [
+    "yolov8n.pt",
+    "yolov11.pt"
+];
+
+localStorage.setItem("models", JSON.stringify(models));
+
+// DISPLAY MODELS
+function loadModels(){
+    let html = "";
+
+    models.forEach((m, index) => {
+        html += `
+            <div class="model">
+                <span>${m}</span>
+                <button class="deleteBtn" onclick="deleteModel(${index})">Delete</button>
+            </div>
+        `;
+    });
+
+    document.getElementById("modelList").innerHTML = html;
+}
+
+// DELETE MODEL
+function deleteModel(i){
+    if(confirm("Delete this model?")){
+        models.splice(i,1);
+        localStorage.setItem("models", JSON.stringify(models));
+        loadModels();
+    }
+}
+
+// UPLOAD MODEL
+function uploadModel(event){
+    let file = event.target.files[0];
+
+    if(file){
+        models.push(file.name);
+        localStorage.setItem("models", JSON.stringify(models));
+
+        alert("Model Uploaded: " + file.name);
+
+        loadModels();
+    }
+}
+
+// LOGOUT
+function logout(){
+    if (confirm("Do you want to sign out and go to home?")) {
+        localStorage.clear();
+        window.location.href="index.html";
+    }
+}
+// INITIAL LOAD
+loadModels();
+
+</script>
+
+</body>
+</html>
